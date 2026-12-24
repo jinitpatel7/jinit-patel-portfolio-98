@@ -1,0 +1,14 @@
+---
+import { site } from "@/data/site";
+---
+
+<footer class="site-footer">
+  <p>© Jinit Patel {new Date().getFullYear()}</p>
+  <nav aria-label="Footer">
+    <a href={`mailto:${site.email}`}>Email</a>
+    <a href={site.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a href={site.github.href} target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href={site.resume.href} download={site.resume.filename}>Resume</a>
+    <button type="button" data-motion-toggle>Turn motion off</button>
+  </nav>
+</footer>

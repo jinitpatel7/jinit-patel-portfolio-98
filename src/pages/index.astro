@@ -1,0 +1,128 @@
+---
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Base from "@/layouts/Base.astro";
+import { site } from "@/data/site";
+import { work } from "@/data/experience";
+import { photos } from "@/data/gallery";
+import { projects } from "@/data/projects";
+import hero from "@/assets/hero-photo.jpg";
+import about from "@/assets/about-photo.jpg";
+import kaze from "@/assets/projects/kaze-cad.jpg";
+
+const fan = [photos[0]!, photos[3]!, photos[1]!];
+const jsonLd = {
+  "@type": "ProfilePage",
+  mainEntity: {
+    "@type": "Person",
+    name: site.name,
+    url: site.url,
+    description: site.description,
+    affiliation: { "@type": "CollegeOrUniversity", name: "The Ohio State University" },
+    sameAs: [site.linkedin.href, site.github.href],
+  },
+};
+---
+
+<Base jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="hero-copy" data-calm>
+      <h1>Jinit Patel</h1>
+      <p class="lead">Aerospace engineer. I model how air and fuel move, then build the rig that proves it.</p>
+      <div class="actions">
+        <a class="button primary" href="/projects">View projects <Icon name="arrow" /></a>
+        <a class="button" href={site.resume.href} download={site.resume.filename}><Icon name="download" /> Resume</a>
+      </div>
+    </div>
+    <div class="portrait" data-obstacle>
+      <Image src={hero} alt="Jinit Patel smiling in a dark blazer" widths={[320, 480, 640, 800]} sizes="(min-width: 900px) 400px, 62vw" loading="eager" fetchpriority="high" />
+    </div>
+    <p class="hero-hint" data-calm>
+      <a class="scroll-cue" href="#about" aria-label="Scroll to About"><Icon name="down" /></a>
+      <span>That's a live flow simulation. The air goes around me, and around <span class="with-mouse">your cursor</span><span class="with-touch">your finger</span>.</span>
+    </p>
+  </section>
+
+  <section id="about" class="wrap about">
+    <div class="about-photo"><Image src={about} alt="Jinit at a restaurant table at night with city lights behind" widths={[400, 640, 900]} sizes="(min-width: 900px) 440px, 90vw" /></div>
+    <div class="about-copy" data-calm>
+      <h2>About me</h2>
+      <p>I'm an engineer and builder who's curious about how the world around us works. I finished my B.S. in Aerospace Engineering with a minor in Computer Science at Ohio State in May 2026, and I'm staying for my M.S., expected May 2027.</p>
+      <p>I love bringing ideas to life by building, testing and iterating, whether that's in the lab or on my own time.</p>
+      <p>Outside of engineering, you'll find me lifting or playing basketball with friends, cooking, gaming, working on my car, hiking a new park, or listening to an album while skating. Always looking for a new hobby to master :)</p>
+      <ul class="chips">
+        {["CFD + FEA", "CAD", "Test rigs", "Fabrication", "Machine learning"].map((skill) => <li>{skill}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap tunnel-section" aria-labelledby="tunnel-title">
+    <div class="section-head" data-calm>
+      <h2 id="tunnel-title">Fly the wing</h2>
+      <p>Pitch it, bend it, and watch the air respond. This solves the ideal flow around a Joukowski airfoil in your browser.</p>
+    </div>
+    <div class="tunnel glass" data-glow>
+      <canvas id="tunnel" role="img" aria-label="Particles streaming around an airfoil, colored by speed"></canvas>
+      <div class="tunnel-panel">
+        <div class="control">
+          <label for="alpha">Angle of attack</label><output id="alpha-value" for="alpha">6°</output>
+          <input id="alpha" type="range" min="-8" max="16" step="1" value="6" autocomplete="off" />
+        </div>
+        <div class="control">
+          <label for="camber">Camber</label><output id="camber-value" for="camber">Slight</output>
+          <input id="camber" type="range" min="0" max="0.2" step="0.01" value="0.07" autocomplete="off" />
+        </div>
+        <dl>
+          <div><dt>Lift coefficient</dt><dd><output id="lift" for="alpha camber">–</output></dd></div>
+          <div><dt>Peak air speed</dt><dd><output id="peak" for="alpha camber">–</output></dd></div>
+        </dl>
+      </div>
+      <p id="tunnel-note" class="tunnel-note">Orange air is moving fastest. Faster air means lower pressure, and that difference is lift.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="explore-title">
+    <div class="section-head"><h2 id="explore-title">Look around</h2></div>
+    <div class="doors">
+      <a class="door door-projects glass" href="/projects" data-glow>
+        <Image src={kaze} alt="" widths={[500, 900, 1300]} sizes="(min-width: 900px) 700px, 100vw" />
+        <span class="door-label"><strong>Projects</strong><span>{projects.length} builds, from a printed airplane to a plasma-steered jet</span></span>
+        <Icon name="arrow" />
+      </a>
+      <a class="door door-experience glass" href="/experience" data-glow>
+        <span class="door-logos">{work.map(({ logo }) => <Image src={logo} alt="" width={112} height={112} />)}</span>
+        <span class="door-label"><strong>Experience</strong><span>Honda Aircraft, Vertiv and the OSU Aerospace Research Center</span></span>
+        <Icon name="arrow" />
+      </a>
+      <a class="door door-gallery glass" href="/gallery" data-glow>
+        <span class="door-fan">{fan.map(({ src }) => <Image src={src} alt="" width={300} height={300} fit="cover" />)}</span>
+        <span class="door-label"><strong>Gallery</strong><span>{photos.length} photos of skies, cities and the odd Pagani</span></span>
+        <Icon name="arrow" />
+      </a>
+      <a class="door door-contact glass" href="/contact" data-glow>
+        <span class="door-badge"><Icon name="mail" size={38} /></span>
+        <span class="door-label"><strong>Contact</strong><span>Say hi. I'd love to hear from you.</span></span>
+        <Icon name="arrow" />
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="resume glass" data-glow>
+      <div>
+        <h2>The one-page version</h2>
+        <p>My resume, with the experience, skills and numbers in one place.</p>
+      </div>
+      <a class="button primary" href={site.resume.href} download={site.resume.filename}><Icon name="download" /> Download resume</a>
+    </div>
+    <div class="connect">
+      <h2>Let's connect</h2>
+      <a class="social glass" data-glow href={site.linkedin.href} target="_blank" rel="noopener noreferrer"><Icon name="linkedin" size={24} />LinkedIn</a>
+      <a class="social glass" data-glow href={site.github.href} target="_blank" rel="noopener noreferrer"><Icon name="github" size={24} />GitHub</a>
+      <a class="social glass" data-glow href={`mailto:${site.email}`}><Icon name="mail" size={24} />Email</a>
+    </div>
+  </section>
+  <script>
+    import "@/scripts/tunnel";
+  </script>
+</Base>
