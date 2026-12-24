@@ -1,0 +1,17 @@
+---
+import ProjectCard from "@/components/ProjectCard.astro";
+import Base from "@/layouts/Base.astro";
+import { projects } from "@/data/projects";
+---
+
+<Base title="Projects" description="Jinit Patel's engineering projects: a 3D-printed RC aircraft, plasma thrust vectoring, jet ventilation, gas turbine loss modeling and more.">
+  <div class="wrap page">
+    <header class="page-head" data-calm>
+      <h1>Projects</h1>
+      <p class="lead">Research, internship work and things I built because I wanted them to exist.</p>
+    </header>
+    <div class="project-grid">
+      {projects.map((project, index) => <ProjectCard project={project} large={index === 0} eager={index < 2} />)}
+    </div>
+  </div>
+</Base>

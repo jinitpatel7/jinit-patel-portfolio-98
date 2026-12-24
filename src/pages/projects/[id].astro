@@ -1,0 +1,132 @@
+---
+import { getImage, Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Ventilation from "@/components/Ventilation.astro";
+import Base from "@/layouts/Base.astro";
+import { projects } from "@/data/projects";
+import { site } from "@/data/site";
+
+export const getStaticPaths = () =>
+  projects.map((project, index) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      previous: projects[(index - 1 + projects.length) % projects.length]!,
+      next: projects[(index + 1) % projects.length]!,
+    },
+  }));
+
+const { project, previous, next } = Astro.props;
+const { media, sections } = project;
+const still = media.kind === "video" ? media.poster : media.kind === "image" ? media.src : undefined;
+const preview = still && (await getImage({ src: still, width: 1200, height: 630, fit: "cover", format: "jpeg" }));
+const url = `${site.url}/projects/${project.id}`;
+const contents = [
+  ["overview", "Overview"],
+  ["method", "How I did it"],
+  ["results", "Results"],
+  ...(project.specs ? [["specs", "Specs"]] : []),
+  ...(sections.challengesTakeaways ? [["lessons", "Lessons"]] : []),
+] as [string, string][];
+const jsonLd = {
+  "@graph": [
+    { "@type": "CreativeWork", name: project.title, description: project.description, url, author: { "@type": "Person", name: site.name, url: site.url } },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Projects", item: `${site.url}/projects` },
+        { "@type": "ListItem", position: 2, name: project.shortTitle, item: url },
+      ],
+    },
+  ],
+};
+---
+
+<Base title={project.title} description={project.description} image={preview?.src} imageAlt={still ? media.alt : undefined} jsonLd={jsonLd}>
+  <article class="wrap page case">
+    <a class="back" href="/projects"><Icon name="back" /> All projects</a>
+    <header class="case-head" data-calm>
+      <h1>{project.title}</h1>
+      <p class="lead">{project.description}</p>
+      <p class="meta">{project.context}<span>{project.dates}</span></p>
+    </header>
+
+    <div class:list={["case-media glass", { tall: media.kind === "image" && media.src.height > media.src.width }]} style={`view-transition-name: media-${project.id}`}>
+      {media.kind === "ventilation" && <Ventilation alt={media.alt} />}
+      {media.kind === "image" && <Image src={media.src} alt={media.alt} widths={[500, 920, 1400]} sizes="(min-width: 1200px) 1120px, 100vw" loading="eager" fetchpriority="high" />}
+      {media.kind === "video" && <video src={media.src} poster={(await getImage({ src: media.poster, width: 1280, format: "webp" })).src} muted loop playsinline controls preload="none" aria-label={media.alt} />}
+    </div>
+
+    <dl class="highlights" data-calm>
+      {project.highlights.map(({ value, label }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+
+    <div class="case-grid">
+      <aside>
+        <nav class="contents" aria-label="On this page">
+          {contents.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+        </nav>
+        <div class="glass side-card" data-glow>
+          <h2>Skills and tools</h2>
+          <ul class="chips">{project.skills.map((skill) => <li>{skill}</li>)}</ul>
+        </div>
+        {project.links?.map(({ label, url }) => (
+          <a class="button" href={url} target="_blank" rel="noopener noreferrer">{label} <Icon name="external" /></a>
+        ))}
+      </aside>
+
+      <div class="prose" data-calm>
+        <section id="overview">
+          <h2>Overview</h2>
+          <p>{sections.motivationOverview}</p>
+        </section>
+
+        <section id="method">
+          <h2>How I did it</h2>
+          {sections.engineeringMethodology.map(({ header, points }) => (
+            <h3>{header}</h3>
+            <ul>{points.map((point) => <li>{point}</li>)}</ul>
+          ))}
+        </section>
+
+        {project.figures && (
+          <div class="figures">
+            {project.figures.map(({ src, alt, caption }) => (
+              <figure>
+                <Image src={src} alt={alt} widths={[400, 800, 1300]} sizes="(min-width: 1000px) 760px, 100vw" />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+
+        <section id="results">
+          <h2>Results</h2>
+          {sections.resultsImpacts.map(({ header, content }) => <><h3>{header}</h3><p>{content}</p></>)}
+        </section>
+
+        {project.specs && (
+          <section id="specs">
+            <h2>Specs</h2>
+            <dl class="specs">{project.specs.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          </section>
+        )}
+
+        {sections.challengesTakeaways && (
+          <section id="lessons">
+            <h2>Lessons</h2>
+            {sections.challengesTakeaways.map(({ label, items }) => (
+              <h3>{label}</h3>
+              <ul>{items.map((item) => <li>{item}</li>)}</ul>
+            ))}
+          </section>
+        )}
+      </div>
+    </div>
+
+    <nav class="case-nav" aria-label="More projects">
+      <a class="glass" data-glow href={`/projects/${previous.id}`}><span><Icon name="back" /> Previous</span><strong>{previous.shortTitle}</strong></a>
+      <a class="glass" data-glow href={`/projects/${next.id}`}><span>Next <Icon name="arrow" /></span><strong>{next.shortTitle}</strong></a>
+    </nav>
+  </article>
+</Base>

@@ -1,70 +1,93 @@
-import kazeX1Video from "@/assets/projects/Kaze_X1_Thumbnail.mp4";
-import calorieBurnVideo from "@/assets/projects/Calorie_Burn_Machine_Learning_Thumbnail.mp4";
-import switchHandleVideo from "@/assets/projects/Switch_Handle_Lever_Thumbnail.mp4";
-import kazeX1Poster from "@/assets/projects/Kaze_X1_Poster.jpg";
-import calorieBurnPoster from "@/assets/projects/Calorie_Burn_Poster.jpg";
-import switchHandlePoster from "@/assets/projects/Switch_Handle_Lever_Poster.jpg";
-import thrustVectoringImage from "@/assets/projects/Thrust_Vectoring_Jet_Thumbnail.jpg";
-import speakerStandImage from "@/assets/projects/Speaker_Thumbnail.jpg";
+import type { ImageMetadata } from "astro";
+import kazeVideo from "@/assets/projects/Kaze_X1_Thumbnail.mp4";
+import calorieVideo from "@/assets/projects/Calorie_Burn_Machine_Learning_Thumbnail.mp4";
+import leverVideo from "@/assets/projects/Switch_Handle_Lever_Thumbnail.mp4";
+import kazePoster from "@/assets/projects/Kaze_X1_Poster.jpg";
+import caloriePoster from "@/assets/projects/Calorie_Burn_Poster.jpg";
+import leverPoster from "@/assets/projects/Switch_Handle_Lever_Poster.jpg";
+import kazeCad from "@/assets/projects/kaze-cad.jpg";
+import kazeProfile from "@/assets/projects/kaze-profile.jpg";
+import kazeLofts from "@/assets/projects/kaze-lofts.jpg";
+import kazeSurface from "@/assets/projects/kaze-surface.jpg";
+import kazeTail from "@/assets/projects/kaze-tail.jpg";
+import plasmaNozzle from "@/assets/projects/plasma-nozzle.jpg";
+import plasmaPiv from "@/assets/projects/plasma-piv.jpg";
+import plasmaCfd from "@/assets/projects/plasma-cfd.jpg";
+import speakerFea from "@/assets/projects/speaker-fea.jpg";
+import speakerPrint from "@/assets/projects/speaker-print.jpg";
+import speakerMounted from "@/assets/projects/speaker-mounted.jpg";
+import geModel from "@/assets/projects/ge-model.jpg";
+import geDomain from "@/assets/projects/ge-domain.jpg";
+import geReference from "@/assets/projects/ge-reference.jpg";
 
-export interface ProjectSection {
-  motivationOverview: string;
-  engineeringMethodology: {
-    header: string;
-    points: string[];
-  }[];
-  resultsImpacts: {
-    header: string;
-    content: string;
-  }[];
-  challengesTakeaways: {
-    label: string;
-    items: string[];
-  }[];
+export interface Figure {
+  src: ImageMetadata;
+  alt: string;
+  caption: string;
 }
 
-export interface ProjectLink {
-  label: string;
-  url: string;
-  icon: "external" | "github";
-}
+/** What fills the top of a card and case study. */
+export type Media =
+  | { kind: "video"; src: string; poster: ImageMetadata; alt: string }
+  | { kind: "image"; src: ImageMetadata; alt: string }
+  | { kind: "ventilation"; alt: string };
 
 export interface Project {
   id: string;
   title: string;
+  /** Shorter name for cards and next/previous links. */
+  shortTitle: string;
+  context: string;
   description: string;
-  skills: string[];
   dates: string;
-  imageUrl?: string;
-  videoUrl?: string;
-  posterUrl?: string;
-  hidden: boolean;
-  links?: ProjectLink[];
-  sections?: ProjectSection;
+  skills: string[];
+  media: Media;
+  /** One or two numbers worth remembering. */
+  highlights: { value: string; label: string }[];
+  links?: { label: string; url: string }[];
+  figures?: Figure[];
+  specs?: [name: string, value: string][];
+  sections: {
+    motivationOverview: string;
+    engineeringMethodology: { header: string; points: string[] }[];
+    resultsImpacts: { header: string; content: string }[];
+    challengesTakeaways?: { label: string; items: string[] }[];
+  };
 }
 
 /**
- * Projects Data Array
- * 
- * To manage projects:
- * - ADD: Add a new object to this array
- * - REMOVE: Delete the object from the array
- * - REORDER: Move the object to a different position in the array
- * - HIDE: Set hidden: true to hide a project without deleting it
- * - SHOW: Set hidden: false to display a hidden project
- * 
- * Projects are rendered in the order they appear in this array.
+ * Projects appear in this order. The first one gets the large card.
+ * Adding an entry here also creates its page, sitemap entry and link preview.
  */
 export const projects: Project[] = [
   {
     id: "kaze-x1-rc-aircraft",
-    title: "Kaze X1: 3D Printed RC Fixed-Wing Aircraft Build",
-    description: "Currently in the process of designing, fabricating, and flight testing a LW-PLA, FDM 3D-printed fixed-wing RC aircraft, including CAD, aerodynamic validation, and avionics integration.",
-    skills: ["SolidWorks", "ANSYS Fluent", "FDM 3D Printing", "Bambu Studio", "Soldering", "DFM/DFA", "Avionics Integration", "Flight Testing", "Mechanical Design"],
-    dates: "November 2025 - Present",
-    videoUrl: kazeX1Video,
-    posterUrl: kazeX1Poster,
-    hidden: false,
+    title: "Kaze X1 RC aircraft",
+    shortTitle: "Kaze X1",
+    context: "Personal project",
+    description: "A fixed-wing RC aircraft I'm designing from scratch and printing in lightweight PLA, from CAD and aerodynamic validation through avionics.",
+    skills: ["SolidWorks", "ANSYS Fluent", "FDM 3D Printing", "Bambu Studio", "Soldering", "DFM/DFA", "Avionics Integration", "Mechanical Design"],
+    dates: "December 2025 – Present",
+    media: { kind: "video", src: kazeVideo, poster: kazePoster, alt: "CAD model of the Kaze X1 aircraft with its ribbed wing structure visible" },
+    highlights: [
+      { value: "760 mm", label: "wingspan" },
+      { value: "< 450 g", label: "target weight" },
+      { value: "< $30", label: "in material" },
+    ],
+    links: [{ label: "CAD on GitHub", url: "https://github.com/jinitpatel7/RC-Airplane-CAD" }],
+    figures: [
+      { src: kazeCad, alt: "Full aircraft CAD with transparent wings showing a diagonal rib lattice", caption: "The full airframe. The wing is mostly air: a diagonal rib lattice printed with no slicer infill." },
+      { src: kazeProfile, alt: "Side profile curve traced over an aircraft drawing", caption: "Tracing the fuselage profile over a reference aircraft." },
+      { src: kazeLofts, alt: "Wireframe cross-sections of the fuselage", caption: "Cross-sections that define the fuselage loft." },
+      { src: kazeSurface, alt: "Lofted fuselage surface with guide curves", caption: "Lofting the surface through those sections." },
+      { src: kazeTail, alt: "Aircraft model with the tail fin being sketched", caption: "Sizing the tail against the finished body and wing." },
+    ],
+    specs: [
+      ["Wingspan", "760 mm"], ["Length", "560 mm"], ["Wing area", "777.53 cm²"], ["Target weight", "< 450 g"],
+      ["Root chord", "140 mm"], ["Tip chord", "76.21 mm"], ["Winglet chord", "40 mm"], ["Airfoil", "Modified Clark-Y"],
+      ["Dihedral", "4°"], ["Wing incidence", "2°"], ["Washout", "3°"], ["Battery", "3S 1400 mAh 50C LiPo"],
+      ["Motor", "A2212 1400 KV brushless"], ["Propeller", "7x5E"], ["Speed controller", "30 A"], ["Servos", "4x SG90"],
+    ],
     sections: {
       motivationOverview: "Most commercial RC aircraft kits are expensive and hard to repair after crashes, while existing 3D-printed designs can compromise structural integrity or aerodynamic performance for printability. I set out to design a fully 3D-printable sport/trainer hybrid aircraft for both learning and sport flying. Kaze X1 is a fixed-wing aircraft designed from scratch in SolidWorks, validated through computational methods in ANSYS, and manufactured using FDM printing with LW-PLA filament. Scope includes full CAD design, aerodynamic validation, avionics integration, and flight testing. Composites, VTOL capabilities, and autopilot/telemetry systems are intentionally out of scope for this iteration.",
       engineeringMethodology: [
@@ -82,7 +105,7 @@ export const projects: Project[] = [
           points: [
             "2D RANS CFD analysis in ANSYS Fluent to validate airfoil selection (modified Clark-Y)",
             "AoA sweep from -5 to +15 degrees to confirm lift, drag, and stall characteristics match values from Airfoil Tools and XFLR5",
-            "10, 15, and 20 m/s velocity cases were tested to confirm performance across expected flight envelope of takeoff, cruise, and landing speeds respectively",
+            "10, 15 and 20 m/s cases tested to confirm performance across the expected flight envelope",
             "k-ω SST turbulence model selected for accurate boundary layer prediction at low Reynolds numbers",
             "Mesh was refined to make sure the results were independent of mesh density."
           ]
@@ -98,17 +121,12 @@ export const projects: Project[] = [
       ],
       resultsImpacts: [
         {
-          header: "Aircraft Specifications",
-          content: "Wingspan: 760mm, Length: 560mm, Wing Area: 777.53cm², Target Weight: <450g (All-Up-Weight(AUW) assuming a Wing Loading of 17.5oz/ft²), Root Chord: 140mm, Tip Chord: 76.21mm, Winglet Chord: 40mm, Airfoil: Modified Clark-Y, Dihedral: 4°, Wing Incidence: 2°, Washout/Twist: 3°, Battery: 3S (11.1V) 1400mAh 50C LiPo, Motor: A2212 1400KV Brushless, Propeller: 7x5E, Electronic Speed Controller (ESC): 30A, Servos: 4x SG90"
-        },
-
-        {
           header: "Manufacturing Efficiency",
           content: "Full airframe printable in under 24 hours of machine time, with material costs under $30."
         },
         {
-          header: "Flight Test Performance and Characteristics",
-          content: "Yet to come, stay tuned for results and videos ...."
+          header: "Flight Testing",
+          content: "This one is still on the ground. Results and video will land here once it flies."
         }
       ],
       challengesTakeaways: [
@@ -142,94 +160,26 @@ export const projects: Project[] = [
     }
   },
   {
-    id: "calorie-burn-predictor",
-    title: "Precise Calorie Burn Predictor (Machine Learning)",
-    description: "Built a feed-forward neural network in Python to predict calorie expenditure using physiological and activity features such as age, weight, heart rate, body temperature, and exercise duration.",
-    skills: ["Neural Networks", "Machine Learning", "Python", "TensorFlow", "NumPy", "Scikit-learn", "Matplotlib", "Hyperparameter Tuning"],
-    dates: "November 2025 - December 2025",
-    videoUrl: calorieBurnVideo,
-    posterUrl: calorieBurnPoster,
-    hidden: false,
-    sections: {
-      motivationOverview: "Many calorie-burn calculators rely on MET-based formulas that can overlook individual physiological differences. I developed a neural-network predictor that incorporates age, weight, heart rate, body temperature, and activity duration. The model was trained on a dataset of exercise sessions with measured calorie expenditure. Scope included data preprocessing, model architecture design, hyperparameter optimization, and validation. Real-time sensor integration and mobile deployment were out of scope.",
-      engineeringMethodology: [
-        {
-          header: "Data Pipeline",
-          points: [
-            "Feature engineering to capture physiological relationships (e.g., heart rate × duration interactions)",
-            "Normalization strategy selected based on feature distribution analysis",
-            "Train/validation/test split with stratification to ensure representative samples"
-          ]
-        },
-        {
-          header: "Model Architecture",
-          points: [
-            "Feed-forward neural network with dropout regularization to prevent overfitting",
-            "Architecture depth and width determined through systematic hyperparameter search",
-            "Activation function selection (ReLU) based on training stability and convergence speed"
-          ]
-        },
-        {
-          header: "Training & Validation",
-          points: [
-            "Adam optimizer with learning rate scheduling for stable convergence",
-            "Early stopping implemented to prevent overfitting on training data",
-            "Cross-validation used to assess model generalization"
-          ]
-        }
-      ],
-      resultsImpacts: [
-        {
-          header: "Prediction Accuracy",
-          content: "The project model achieved an R² score above 0.97 on its held-out test set; this result is reported for the project dataset and is not a clinical-performance claim."
-        },
-        {
-          header: "Error Analysis",
-          content: "Mean absolute error was evaluated alongside R² to identify where the model performed less consistently across the held-out profiles."
-        },
-        {
-          header: "Feature Importance",
-          content: "Analysis revealed heart rate and duration as dominant predictors, with body temperature providing meaningful secondary signal."
-        }
-      ],
-      challengesTakeaways: [
-        {
-          label: "Challenges",
-          items: [
-            "Dataset bias toward certain activity types required careful validation across underrepresented categories",
-            "Preventing model from learning dataset-specific artifacts rather than physiological relationships",
-            "Balancing model complexity against interpretability for potential clinical applications"
-          ]
-        },
-        {
-          label: "Takeaways",
-          items: [
-            "Feature engineering based on domain knowledge outperformed purely automated feature selection",
-            "Regularization techniques were essential given the relatively small dataset size",
-            "Visualization of prediction errors revealed systematic biases guiding model improvements"
-          ]
-        },
-        {
-          label: "Next Steps",
-          items: [
-            "Expand training data to include more diverse activity types and user demographics",
-            "Explore recurrent architectures to capture temporal patterns in continuous monitoring scenarios",
-            "Investigate model compression techniques for edge deployment on wearable devices"
-          ]
-        }
-      ]
-    }
-  },
-  {
     id: "plasma-thrust-vectoring",
-    title: "Plasma-Induced Thrust Vectoring on Subsonic Axisymmetric Jets",
-    description: "Investigating localized arc-filament plasma actuators (LAFPAs) for active control over jet attachment and deflection. Designed and fabricated SLA nozzles, performed 2D RANS CFD analysis, and supported experimental testing using schlieren imaging, pressure measurements, and PIV.",
+    title: "Plasma thrust vectoring on subsonic jets",
+    shortTitle: "Plasma thrust vectoring",
+    context: "OSU Aerospace Research Center",
+    description: "Steering a jet with electricity instead of moving parts, using localized arc-filament plasma actuators. Designed and fabricated SLA nozzles, performed 2D RANS CFD analysis, and supported experimental testing using schlieren imaging, pressure measurements, and PIV.",
     skills: ["SolidWorks", "MATLAB", "SLA 3D Printing", "ANSYS Fluent", "2D RANS Simulations", "Schlieren Imaging", "Particle Image Velocimetry", "Data Acquisition", "Data Analysis"],
-    dates: "August 2023 - Present",
-    imageUrl: thrustVectoringImage,
-    hidden: false,
+    dates: "May 2024 – December 2024",
+    media: { kind: "image", src: plasmaNozzle, alt: "Resin-printed nozzle ringed with electrodes, pressure tubes and red high-voltage leads" },
+    highlights: [
+      { value: "15°", label: "jet deflection at Mach 0.9" },
+      { value: "±5%", label: "CFD against experiment" },
+      { value: "$10,000", label: "saved in production" },
+    ],
+    links: [{ label: "Read the AIAA paper", url: "https://arc.aiaa.org/doi/abs/10.2514/6.2025-3253" }],
+    figures: [
+      { src: plasmaCfd, alt: "Velocity contour through a converging nozzle, blue at the inlet and red at the exit", caption: "ANSYS Fluent velocity through the converging nozzle, in m/s." },
+      { src: plasmaPiv, alt: "Red and blue map of vertical velocity in a jet", caption: "Particle image velocimetry of the baseline jet, showing vertical velocity." },
+    ],
     sections: {
-      motivationOverview: "Traditional mechanical thrust vectoring systems add significant weight, complexity, and maintenance burden to propulsion systems. Plasma-based actuation offers the potential for fluidic thrust vectoring with no moving parts—but the interaction between localized arc-filament plasma actuators (LAFPAs) and subsonic jets is not well understood. This research investigates how LAFPAs can induce controlled jet deflection through thermal perturbation of the shear layer. My contributions include designing and fabricating custom SLA nozzles, performing 2D RANS CFD simulations to guide experimental design, and supporting experimental campaigns using schlieren imaging, pressure measurements, and PIV. Scope focuses on subsonic axisymmetric jets; supersonic applications and closed-loop control are out of scope for this phase.",
+      motivationOverview: "Traditional mechanical thrust vectoring systems add significant weight, complexity, and maintenance burden to propulsion systems. Plasma-based actuation offers the potential for fluidic thrust vectoring with no moving parts, but the interaction between localized arc-filament plasma actuators (LAFPAs) and subsonic jets is not well understood. This research investigates how LAFPAs can induce controlled jet deflection through thermal perturbation of the shear layer. My contributions include designing and fabricating custom SLA nozzles, performing 2D RANS CFD simulations to guide experimental design, and supporting experimental campaigns using schlieren imaging, pressure measurements, and PIV. Scope focuses on subsonic axisymmetric jets; supersonic applications and closed-loop control are out of scope for this phase.",
       engineeringMethodology: [
         {
           header: "Nozzle Design & Fabrication",
@@ -260,15 +210,19 @@ export const projects: Project[] = [
       resultsImpacts: [
         {
           header: "Jet Deflection Characterization",
-          content: "Successfully demonstrated measurable jet deflection angles using LAFPA actuation at specific Strouhal numbers."
+          content: "Achieved 15° of jet deflection at Mach 0.9 with plasma actuation."
         },
         {
           header: "CFD-Experiment Correlation",
-          content: "2D RANS predictions showed reasonable agreement with experimental pressure distributions, validating the modeling approach for design studies."
+          content: "2D RANS results in ANSYS Fluent landed within ±5% of experiment, which made the model useful for design studies."
         },
         {
-          header: "Actuator Effectiveness",
-          content: "Identified operating regimes where plasma actuation produces significant deflection with minimal power input."
+          header: "Nozzle Cost",
+          content: "The SLA-printed nozzle, designed for manufacture and easy to scale, saved $10,000 in production cost."
+        },
+        {
+          header: "Publication",
+          content: "Co-author of \"Effect of Geometry on Control Authority of Plasma-Based Active Flow Control for Subsonic Jet Thrust Vectoring\" (AIAA 2025-3253). Also presented at the 33rd Annual Ohio Space Grant Consortium Symposium."
         }
       ],
       challengesTakeaways: [
@@ -292,7 +246,6 @@ export const projects: Project[] = [
           label: "Next Steps",
           items: [
             "Extend to 3D LES simulations to capture azimuthal mode interactions",
-            "Investigate higher jet velocities approaching compressible regime",
             "Develop closed-loop control strategies using real-time pressure feedback"
           ]
         }
@@ -300,14 +253,98 @@ export const projects: Project[] = [
     }
   },
   {
+    id: "honda-ventilation",
+    title: "Jet ventilation network and airflow rig",
+    shortTitle: "Ventilation network and rig",
+    context: "Honda Aircraft Company",
+    description: "Modeled how flammable-fluid zones on a jet breathe, found what was choking the flow, then built the rig that generates data to check the model.",
+    dates: "May 2026 – August 2026",
+    skills: ["Amesim", "CATIA", "CNC Machining", "TIG Welding", "3D Printing", "Python", "MATLAB", "Excel/VBA", "FFT Analysis"],
+    media: { kind: "ventilation", alt: "Illustration of two ducts. Air moves faster through the one with the wider orifice" },
+    highlights: [
+      { value: "3.5 → 5.2", label: "air exchanges per minute" },
+      { value: "17 / 32", label: "chambers and ports modeled" },
+      { value: "55 min", label: "saved per simulation batch" },
+    ],
+    sections: {
+      motivationOverview: "Zones of an aircraft that can hold flammable fluid need a steady supply of fresh air. During my propulsion and fuel systems internship at Honda Aircraft, I worked on both halves of that problem: a network model that predicts how air moves between the chambers, and a physical test rig that produces the data to validate it.",
+      engineeringMethodology: [
+        {
+          header: "Network Model",
+          points: [
+            "Modeled a 17-chamber, 32-port ventilation network in Amesim",
+            "Used CFD-derived pressure boundary conditions from across the flight envelope",
+            "Ran sensitivity analyses on the internal geometry to find which openings actually control the flow",
+          ],
+        },
+        {
+          header: "Test Rig",
+          points: [
+            "Owned the design, build and test cycle for a modular airflow rig with 10 differential-pressure channels",
+            "Designed it in CATIA, then built it with CNC machining, TIG welding and 3D-printed ducting",
+            "Used FFT analysis and a 1 Hz, 4th-order low-pass filter to pull a clean signal out of ambient noise",
+          ],
+        },
+        {
+          header: "Automation",
+          points: [
+            "Scripted extraction and post-processing of 416 mass-flow outputs per simulation batch in Python, Excel/VBA and MATLAB",
+          ],
+        },
+      ],
+      resultsImpacts: [
+        { header: "Critical-Zone Airflow", content: "Identified the primary flow restriction and an orifice change that raised airflow in the critical zone from 3.5 to 5.2 exchanges per minute." },
+        { header: "Engineering Time", content: "The automated post-processing saves 55 minutes of manual work on every simulation batch." },
+      ],
+    },
+  },
+  {
+    id: "ge-step-gap",
+    title: "Gas turbine loss model with GE Aerospace",
+    shortTitle: "Gas turbine loss model",
+    context: "GE Aerospace capstone",
+    description: "Built a CFD database of small steps and gaps in a flow path, then used it to train a model that predicts the pressure they cost an engine.",
+    dates: "August 2025 – May 2026",
+    skills: ["CFD", "SolidWorks", "Machine Learning", "Wind Tunnel Testing", "Pressure Transducers", "Design Optimization"],
+    media: { kind: "image", src: geModel, alt: "CAD model of a flat surface with a step and gap across it" },
+    highlights: [
+      { value: "Mach 0.15–0.8", label: "range of the prototype cases" },
+      { value: "13", label: "prototype CFD cases" },
+    ],
+    links: [{ label: "CAD and CFD data on GitHub", url: "https://github.com/jinitpatel7/GE-Aerospace-Step-and-Gap" }],
+    figures: [
+      { src: geDomain, alt: "Flow domain with handwritten notes marking inlet, outlet and wall conditions", caption: "Working out the CFD domain and its boundary conditions, notes and all." },
+      { src: geReference, alt: "Dimensioned CAD of a wedge-shaped test model with a step", caption: "Step geometry recreated from published work (Dankov, 2015)." },
+    ],
+    specs: [["Mach number", "0.15, 0.3, 0.6, 0.8"], ["Step height", "-2, 0, +2 mm"], ["Gap width", "0.5, 1.5, 3 mm"], ["Prototype cases", "13"]],
+    sections: {
+      motivationOverview: "Where two parts meet in a gas turbine, the surface is never perfectly flush. Each small step or gap disturbs the flow and costs pressure. For our senior capstone with GE Aerospace, we modeled those aerodynamic losses so they can be predicted during design.",
+      engineeringMethodology: [
+        {
+          header: "CFD Database",
+          points: [
+            "Built parametric CAD for combinations of step height and gap width",
+            "Planned prototype cases across four Mach numbers, from 0.15 to 0.8",
+          ],
+        },
+        { header: "Machine Learning Model", points: ["Used the CFD database to train an AI/ML model for pressure-loss prediction and engine design optimization"] },
+        { header: "Validation", points: ["Wind tunnel testing with pressure transducers to check the predictions against real flow"] },
+      ],
+      resultsImpacts: [
+        { header: "What It Enables", content: "A trained model can estimate the pressure loss of a step or gap without a new CFD run each time, which makes it practical to use while a design is still changing." },
+      ],
+    },
+  },
+  {
     id: "switch-handle-lever",
-    title: "Patent-Pending Switch Handle Lever Mechanism",
+    title: "Patent-pending switch handle lever",
+    shortTitle: "Switch handle lever",
+    context: "Vertiv",
     description: "Filed a provisional patent application for a switch handle lever mechanism I engineered for a Static Switch unit at Vertiv. Led the full rapid prototyping cycle of design, fabrication, and iteration until internal end users' needs were met.",
     skills: ["Creo", "Large BOM Management", "Ansys Mechanical", "Oracle PLM", "Rapid Prototyping", "FDM 3D Printing", "GD&T", "Testing & Iteration", "Mechanical Design"],
-    dates: "May 2025 - August 2025",
-    videoUrl: switchHandleVideo,
-    posterUrl: switchHandlePoster,
-    hidden: false,
+    dates: "May 2025 – September 2025",
+    media: { kind: "video", src: leverVideo, poster: leverPoster, alt: "Von Mises stress plot of the lever, highest where the handle narrows" },
+    highlights: [{ value: "Patent pending", label: "provisional application filed" }],
     sections: {
       motivationOverview: "The existing switch handle mechanism on Vertiv's Static Switch units required excessive operator force and lacked ergonomic consideration, leading to user complaints and potential repetitive strain issues during frequent operations. Additionally, the legacy design's complexity increased manufacturing costs and assembly time. I engineered a new lever mechanism that reduces required actuation force while maintaining reliable electrical contact engagement. The design progressed through multiple rapid prototyping iterations based on internal user feedback, ultimately resulting in a provisional patent application. Scope included mechanism design, structural analysis, prototype fabrication, and user testing. Production tooling design and manufacturing scale-up were handled by other teams.",
       engineeringMethodology: [
@@ -339,7 +376,7 @@ export const projects: Project[] = [
       resultsImpacts: [
         {
           header: "Force Reduction",
-          content: "Achieved significant reduction in required operator actuation force compared to legacy design."
+          content: "The new lever takes less operator force to actuate than the legacy design."
         },
         {
           header: "User Acceptance",
@@ -379,13 +416,99 @@ export const projects: Project[] = [
     }
   },
   {
+    id: "calorie-burn-predictor",
+    title: "Calorie burn predictor",
+    shortTitle: "Calorie burn predictor",
+    context: "Machine learning",
+    description: "Built a feed-forward neural network in Python to predict calorie expenditure from age, weight, heart rate, exercise duration, intensity and activity type.",
+    skills: ["Neural Networks", "Machine Learning", "Python", "TensorFlow", "NumPy", "Scikit-learn", "Matplotlib", "Hyperparameter Tuning"],
+    dates: "November 2025 – December 2025",
+    media: { kind: "video", src: calorieVideo, poster: caloriePoster, alt: "Python code that prepares the training data and features" },
+    highlights: [{ value: "> 0.97", label: "R² on held-out data" }],
+    sections: {
+      motivationOverview: "Many calorie-burn calculators rely on MET-based formulas that can overlook individual physiological differences. I developed a neural-network predictor that incorporates age, weight, heart rate, exercise duration and intensity. The model was trained on a dataset of exercise sessions with measured calorie expenditure. Scope included data preprocessing, model architecture design, hyperparameter optimization, and validation. Real-time sensor integration and mobile deployment were out of scope.",
+      engineeringMethodology: [
+        {
+          header: "Data Pipeline",
+          points: [
+            "Feature engineering to capture physiological relationships (e.g., heart rate × duration interactions)",
+            "Normalization strategy selected based on feature distribution analysis",
+            "Train/validation/test split with stratification to ensure representative samples"
+          ]
+        },
+        {
+          header: "Model Architecture",
+          points: [
+            "Feed-forward neural network with dropout regularization to prevent overfitting",
+            "Architecture depth and width determined through systematic hyperparameter search",
+            "Activation function selection (ReLU) based on training stability and convergence speed"
+          ]
+        },
+        {
+          header: "Training & Validation",
+          points: [
+            "Adam optimizer with learning rate scheduling for stable convergence",
+            "Early stopping implemented to prevent overfitting on training data",
+            "Cross-validation used to assess model generalization"
+          ]
+        }
+      ],
+      resultsImpacts: [
+        {
+          header: "Prediction Accuracy",
+          content: "The project model achieved an R² score above 0.97 on its held-out test set; this result is reported for the project dataset and is not a clinical-performance claim."
+        },
+        {
+          header: "Error Analysis",
+          content: "Mean absolute error was evaluated alongside R² to identify where the model performed less consistently across the held-out profiles."
+        },
+        {
+          header: "Feature Importance",
+          content: "Analysis revealed heart rate and duration as dominant predictors."
+        }
+      ],
+      challengesTakeaways: [
+        {
+          label: "Challenges",
+          items: [
+            "Dataset bias toward certain activity types required careful validation across underrepresented categories",
+            "Preventing model from learning dataset-specific artifacts rather than physiological relationships",
+            "Balancing model complexity against interpretability for potential clinical applications"
+          ]
+        },
+        {
+          label: "Takeaways",
+          items: [
+            "Feature engineering based on domain knowledge outperformed purely automated feature selection",
+            "Regularization techniques were essential given the relatively small dataset size",
+            "Visualization of prediction errors revealed systematic biases guiding model improvements"
+          ]
+        },
+        {
+          label: "Next Steps",
+          items: [
+            "Expand training data to include more diverse activity types and user demographics",
+            "Explore recurrent architectures to capture temporal patterns in continuous monitoring scenarios",
+            "Investigate model compression techniques for edge deployment on wearable devices"
+          ]
+        }
+      ]
+    }
+  },
+  {
     id: "speaker-stand",
-    title: "Custom 3D-Printed Satellite Speaker Stand",
+    title: "3D-printed speaker stand",
+    shortTitle: "Speaker stand",
+    context: "Personal project",
     description: "Designed and optimized a satellite speaker stand for my apartment surround sound system. Modeled the structure, ran FEA for strength verification, and 3D printed an ergonomic and aesthetically clean final design.",
     skills: ["Onshape", "Ansys Mechanical", "FEA", "FDM 3D Printing", "Tolerancing", "Calipers"],
     dates: "October 2025",
-    imageUrl: speakerStandImage,
-    hidden: false,
+    media: { kind: "image", src: speakerMounted, alt: "Black satellite speaker sitting on the finished wall-mounted stand" },
+    highlights: [{ value: "First print", label: "fit with no modifications" }],
+    figures: [
+      { src: speakerFea, alt: "Meshed stand with a color contour, red at the front edge", caption: "ANSYS result on the meshed stand, with the peak at the unsupported front edge." },
+      { src: speakerPrint, alt: "Black printed stand upside down on a wooden table", caption: "Fresh off the printer, underside up." },
+    ],
     sections: {
       motivationOverview: "Commercial speaker stands are often expensive, aesthetically generic, and sized for standard speaker dimensions that don't match my specific satellite speakers. Existing mounting solutions also failed to integrate cleanly with my apartment's furniture arrangement. I designed a custom stand optimized for my exact speaker dimensions and mounting requirements, validated through FEA to ensure adequate strength under static and dynamic loading. The design prioritizes clean aesthetics while maintaining structural integrity. Scope included dimensional surveying, CAD modeling, structural analysis, and FDM fabrication. Multi-material or metal fabrication was out of scope for this personal project.",
       engineeringMethodology: [
@@ -417,7 +540,7 @@ export const projects: Project[] = [
       resultsImpacts: [
         {
           header: "Fit & Function",
-          content: "Speaker mounts securely with excellent dimensional accuracy on first print—no modifications required."
+          content: "Speaker mounts securely with excellent dimensional accuracy on first print, no modifications required."
         },
         {
           header: "Structural Performance",
@@ -441,7 +564,7 @@ export const projects: Project[] = [
           label: "Takeaways",
           items: [
             "Careful dimensional surveying eliminated fit issues that often plague custom mounts",
-            "FEA investment was worthwhile even for a simple part—caught a stress riser that would have caused cracking",
+            "FEA investment was worthwhile even for a simple part: it caught a stress riser that would have caused cracking",
             "Print orientation is a design decision that must be considered from the start, not an afterthought"
           ]
         },
@@ -456,12 +579,4 @@ export const projects: Project[] = [
       ]
     }
   },
-  {
-    id: "future-project",
-    title: "Future Project Title",
-    description: "Placeholder for a future project. Update this description when ready to publish.",
-    skills: ["Skill 1", "Skill 2", "Skill 3"],
-    dates: "TBD",
-    hidden: true
-  }
 ];

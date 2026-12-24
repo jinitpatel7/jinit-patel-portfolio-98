@@ -1,0 +1,38 @@
+---
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import Ventilation from "./Ventilation.astro";
+import type { Project } from "@/data/projects";
+
+interface Props { project: Project; large?: boolean; eager?: boolean }
+const { project, large = false, eager = false } = Astro.props;
+const { media } = project;
+const lead = project.highlights[0];
+const shown = project.skills.slice(0, 5);
+const rest = project.skills.length - shown.length;
+const sizes = large ? "(min-width: 1000px) 760px, 100vw" : "(min-width: 1000px) 600px, 100vw";
+---
+
+<article class:list={["project-card glass", { large }]} data-glow data-video-card>
+  <div class="project-media" style={`view-transition-name: media-${project.id}`}>
+    {media.kind === "ventilation" && <Ventilation alt={media.alt} />}
+    {media.kind === "image" && <Image src={media.src} alt={media.alt} widths={[400, 700, 1000]} sizes={sizes} loading={eager ? "eager" : "lazy"} />}
+    {media.kind === "video" && (
+      <Image src={media.poster} alt={media.alt} widths={[400, 700, 1000, 1280]} sizes={sizes} loading={eager ? "eager" : "lazy"} fetchpriority={large ? "high" : "auto"} />
+      <video src={media.src} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />
+      <button class="play" type="button" data-play data-name={project.shortTitle} aria-label={`Play ${project.shortTitle} clip`}>
+        <span class="when-paused"><Icon name="play" size={18} /></span><span class="when-playing"><Icon name="pause" size={18} /></span>
+      </button>
+    )}
+  </div>
+  <div class="project-body">
+    <p class="meta">{project.context}<span>{project.dates}</span></p>
+    <h2><a href={`/projects/${project.id}`}>{project.title}</a></h2>
+    <p>{project.description}</p>
+    {lead && <p class="figure-line"><strong>{lead.value}</strong> {lead.label}</p>}
+    <ul class="chips" aria-label="Skills and tools">
+      {shown.map((skill) => <li>{skill}</li>)}
+      {rest > 0 && <li class="more">+{rest} more</li>}
+    </ul>
+  </div>
+</article>

@@ -1,0 +1,24 @@
+---
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import type { Role } from "@/data/experience";
+
+interface Props { role: Role }
+const { role } = Astro.props;
+---
+
+<li class="role glass" data-glow>
+  <a class="role-logo" href={role.url} target="_blank" rel="noopener noreferrer" aria-label={`${role.company} website (opens in a new tab)`}>
+    <Image src={role.logo} alt="" width={128} height={128} />
+  </a>
+  <div class="role-head">
+    <h3>{role.company}</h3>
+    <p class="role-title">{role.role}</p>
+    <p class="meta">{role.dates}{role.place && <span>{role.place}</span>}</p>
+  </div>
+  <p class="role-highlight"><strong>{role.highlight.value}</strong> {role.highlight.label}</p>
+  <div class="role-points">
+    <ul>{role.points.map((point) => <li>{point}</li>)}</ul>
+    {role.projectId && <a class="text-link" href={`/projects/${role.projectId}`}>Read the case study <Icon name="arrow" size={18} /></a>}
+  </div>
+</li>

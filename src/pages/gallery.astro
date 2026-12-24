@@ -1,0 +1,50 @@
+---
+import { getImage, Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Base from "@/layouts/Base.astro";
+import { photos } from "@/data/gallery";
+
+const items = await Promise.all(
+  photos.map(async (photo) => {
+    const full = await getImage({ src: photo.src, width: Math.min(1600, photo.src.width), format: "webp", quality: 82 });
+    return { ...photo, full };
+  }),
+);
+---
+
+<Base title="Gallery" description="Photography by Jinit Patel: skies, cities, travel and everyday moments.">
+  <div class="wrap wide page">
+    <header class="page-head with-action">
+      <div data-calm>
+        <h1>Gallery</h1>
+        <p class="lead">The world through my lens. Mostly, I point it at the sky.</p>
+      </div>
+      <button class="button" type="button" data-shuffle><Icon name="shuffle" /> Shuffle</button>
+    </header>
+    <ul class="wall" data-wall>
+      {items.map(({ id, caption, alt, src, full }, index) => (
+        <li style={`view-transition-name: photo-${id}`}>
+          <a href={full.src} data-photo={caption} data-width={full.attributes.width} data-height={full.attributes.height}>
+            <Image src={src} alt={alt} widths={[320, 480, 800]} sizes="(min-width: 1100px) 24vw, (min-width: 700px) 32vw, 47vw" loading={index < 4 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"} />
+            <span class="photo-caption" aria-hidden="true">{caption}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog id="lightbox" aria-label="Photo viewer">
+    <div class="lightbox-stage" data-stage><img alt="" /></div>
+    <div class="lightbox-bar">
+      <p aria-live="polite"><span data-caption></span><span class="count" data-count></span></p>
+      <div>
+        <button class="icon-button" type="button" data-prev aria-label="Previous photo"><Icon name="back" size={24} /></button>
+        <button class="icon-button" type="button" data-next aria-label="Next photo"><Icon name="arrow" size={24} /></button>
+        <button class="icon-button" type="button" data-close aria-label="Close photo"><Icon name="close" size={24} /></button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    import "@/scripts/gallery";
+  </script>
+</Base>

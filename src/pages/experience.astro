@@ -1,0 +1,44 @@
+---
+import RoleCard from "@/components/RoleCard.astro";
+import Base from "@/layouts/Base.astro";
+import { education, skills, teams, work } from "@/data/experience";
+---
+
+<Base title="Experience" description="Jinit Patel's experience at Honda Aircraft, Vertiv and the OSU Aerospace Research Center, plus student teams, education and skills.">
+  <div class="wrap page">
+    <header class="page-head" data-calm>
+      <h1>Experience</h1>
+      <p class="lead">Jets, power systems, plasma and rockets, in industry, research and student teams.</p>
+    </header>
+
+    <section aria-labelledby="work-title">
+      <h2 id="work-title">Industry and research</h2>
+      <ol class="timeline">{work.map((role) => <RoleCard role={role} />)}</ol>
+    </section>
+
+    <section aria-labelledby="teams-title">
+      <h2 id="teams-title">Student teams</h2>
+      <ol class="timeline">{teams.map((role) => <RoleCard role={role} />)}</ol>
+    </section>
+
+    <section class="education" data-calm aria-labelledby="education-title">
+      <h2 id="education-title">Education</h2>
+      <div>
+        <p class="school">The Ohio State University</p>
+        {education.map(({ degree, detail }) => <p><strong>{degree}</strong><span>{detail}</span></p>)}
+      </div>
+    </section>
+
+    <section aria-labelledby="skills-title">
+      <h2 id="skills-title" data-calm>Skills and tools</h2>
+      <div class="skills">
+        {skills.map(({ group, items }) => (
+          <div class="glass" data-glow>
+            <h3>{group}</h3>
+            <ul class="chips">{items.map((item) => <li>{item}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>
