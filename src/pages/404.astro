@@ -1,15 +1,16 @@
 ---
-import Icon from "@/components/Icon.astro";
 import Base from "@/layouts/Base.astro";
 ---
 
 <Base title="Page not found" description="The requested page could not be found." noindex>
-  <div class="wrap page not-found">
-    <h1 data-calm>Off the flight path</h1>
-    <p class="lead">This page doesn't exist, or it has moved.</p>
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>Page not found</h1>
+      <p>This page doesn't exist, or it has moved.</p>
+    </header>
     <div class="actions">
-      <a class="button primary" href="/">Back to home</a>
-      <a class="button" href="/projects">View projects <Icon name="arrow" /></a>
+      <a class="button primary" href="/projects">See my work</a>
+      <a class="button" href="/">Back to home</a>
     </div>
   </div>
 </Base>

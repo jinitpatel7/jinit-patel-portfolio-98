@@ -1,16 +1,32 @@
 ---
 import { Image } from "astro:assets";
 import Icon from "@/components/Icon.astro";
+import Preview from "@/components/Preview.astro";
+import Replay from "@/components/Replay.astro";
+import RoleList from "@/components/RoleList.astro";
 import Base from "@/layouts/Base.astro";
-import { site } from "@/data/site";
-import { work } from "@/data/experience";
 import { photos } from "@/data/gallery";
 import { projects } from "@/data/projects";
-import hero from "@/assets/hero-photo.jpg";
+import { replay } from "@/data/replay";
+import { site } from "@/data/site";
+import portrait from "@/assets/hero-photo.jpg";
 import about from "@/assets/about-photo.jpg";
-import kaze from "@/assets/projects/kaze-cad.jpg";
+import heroImage from "@/assets/projects/kaze-cad.jpg";
+import kazeProfile from "@/assets/projects/kaze-profile.jpg";
+import kazeSurface from "@/assets/projects/kaze-surface.jpg";
+import kazeLofts from "@/assets/projects/kaze-lofts.jpg";
+import kazeTail from "@/assets/projects/kaze-tail.jpg";
 
-const fan = [photos[0]!, photos[3]!, photos[1]!];
+const find = (id: string) => projects.find((project) => project.id === id)!;
+const lead = find("kaze-x1-rc-aircraft");
+const tested = find(replay.projectId);
+const compact = find("switch-handle-lever");
+const others = projects.filter((project) => ![lead, tested, compact].includes(project));
+
+// A mix of engineering and personal photos for the strip on this page.
+const strip = ["speaker-stand-1", "4450", "plasma-thrust-vectoring-1", "4751", "5653", "kaze-x1-rc-aircraft-4"]
+  .map((id) => photos.find((photo) => photo.id === id)!);
+
 const jsonLd = {
   "@type": "ProfilePage",
   mainEntity: {
@@ -25,104 +41,121 @@ const jsonLd = {
 ---
 
 <Base jsonLd={jsonLd}>
-  <section class="hero">
-    <div class="hero-copy" data-calm>
-      <h1>Jinit Patel</h1>
-      <p class="lead">Aerospace engineer. I model how air and fuel move, then build the rig that proves it.</p>
+  <section class="hero wrap">
+    <div class="hero-title">
+      <h1>{site.name}</h1>
+      <p>{site.tagline}</p>
+    </div>
+    <figure class="hero-figure">
+      <a href={`/projects/${lead.id}`} aria-label="Kaze X1 case study">
+        <Image src={heroImage} alt="CAD model of the Kaze X1 aircraft, its transparent wings showing a diagonal rib lattice" widths={[480, 800, 1200, 1800]} sizes="(min-width: 960px) 72vw, 100vw" loading="eager" fetchpriority="high" />
+      </a>
+      <figcaption class="mono figcap">Kaze X1, a 760 mm printed aircraft I'm designing from scratch</figcaption>
+    </figure>
+    <div class="intro">
+      <Image src={portrait} alt="Jinit Patel smiling in a dark blazer" widths={[160, 320, 640]} sizes="(min-width: 960px) 300px, 34vw" loading="eager" />
+      <div>
+        <p>I model how air and fuel move, then build the rig that proves it. Honda Aircraft, Vertiv and plasma jet research so far.</p>
+        <p class="mono">B.S. Aerospace, Ohio State, 2026<br />M.S. in progress</p>
+      </div>
       <div class="actions">
-        <a class="button primary" href="/projects">View projects <Icon name="arrow" /></a>
-        <a class="button" href={site.resume.href} download={site.resume.filename}><Icon name="download" /> Resume</a>
+        <a class="button primary" href="#work">Explore my work</a>
+        <a class="button" href={site.resume.href} target="_blank" rel="noopener">View résumé</a>
       </div>
     </div>
-    <div class="portrait" data-obstacle>
-      <Image src={hero} alt="Jinit Patel smiling in a dark blazer" widths={[320, 480, 640, 800]} sizes="(min-width: 900px) 400px, 62vw" loading="eager" fetchpriority="high" />
-    </div>
-    <p class="hero-hint" data-calm>
-      <a class="scroll-cue" href="#about" aria-label="Scroll to About"><Icon name="down" /></a>
-      <span>That's a live flow simulation. The air goes around me, and around <span class="with-mouse">your cursor</span><span class="with-touch">your finger</span>.</span>
-    </p>
   </section>
 
-  <section id="about" class="wrap about">
-    <div class="about-photo"><Image src={about} alt="Jinit at a restaurant table at night with city lights behind" widths={[400, 640, 900]} sizes="(min-width: 900px) 440px, 90vw" /></div>
-    <div class="about-copy" data-calm>
-      <h2>About me</h2>
-      <p>I'm an engineer and builder who's curious about how the world around us works. I finished my B.S. in Aerospace Engineering with a minor in Computer Science at Ohio State in May 2026, and I'm staying for my M.S., expected May 2027.</p>
-      <p>I love bringing ideas to life by building, testing and iterating, whether that's in the lab or on my own time.</p>
-      <p>Outside of engineering, you'll find me lifting or playing basketball with friends, cooking, gaming, working on my car, hiking a new park, or listening to an album while skating. Always looking for a new hobby to master :)</p>
-      <ul class="chips">
-        {["CFD + FEA", "CAD", "Test rigs", "Fabrication", "Machine learning"].map((skill) => <li>{skill}</li>)}
+  <section id="work" aria-labelledby="work-title">
+    <div class="wrap section-head">
+      <h2 id="work-title">Selected work</h2>
+      <a class="text-link" href="/projects">All {projects.length} projects <Icon name="arrow" /></a>
+    </div>
+
+    <article class="wrap lead-story" data-card>
+      <div class="lead-copy">
+        <p class="mono">{lead.context}<br />{lead.dates}</p>
+        <h3><a class="card-link" href={`/projects/${lead.id}`}>{lead.title}</a></h3>
+        <p>{lead.description}</p>
+        <dl class="numbers">{lead.highlights.map(({ value, label }) => <div><dt class="mono">{label}</dt><dd>{value}</dd></div>)}</dl>
+        <span class="text-link">Read the case study <Icon name="arrow" /></span>
+      </div>
+      <figure class="lead-figure">
+        <Preview project={lead} first={kazeProfile} second={kazeSurface} sizes="(min-width: 960px) 64vw, 100vw" />
+        <figcaption class="mono figcap">The fuselage profile, traced over a reference aircraft<span class="hover-note">, then lofted into a surface</span></figcaption>
+      </figure>
+      <figure class="lead-small">
+        <Image src={kazeLofts} alt="Wireframe cross-sections of the fuselage" widths={[320, 640]} sizes="(min-width: 960px) 30vw, 50vw" />
+        <figcaption class="mono figcap">Cross-sections</figcaption>
+      </figure>
+      <figure class="lead-small second">
+        <Image src={kazeTail} alt="Aircraft model with the tail fin being sketched" widths={[320, 640]} sizes="(min-width: 960px) 30vw, 50vw" />
+        <figcaption class="mono figcap">Sizing the tail</figcaption>
+      </figure>
+    </article>
+
+    <div class="graphite replay-band">
+      <div class="wrap">
+        <Replay title="Steering a jet with plasma" heading="h3" href={`/projects/${tested.id}`} />
+      </div>
+    </div>
+
+    <article class="wrap compact" data-card>
+      <Preview project={compact} sizes="(min-width: 960px) 33vw, 100vw" />
+      <div>
+        <p class="mono">{compact.context}<br />{compact.dates}</p>
+        <h3><a class="card-link" href={`/projects/${compact.id}`}>{compact.title}</a></h3>
+      </div>
+      <div>
+        <p>A lever for Vertiv's Static Switch units that takes less force to operate, refined with the people who use it.</p>
+        <span class="text-link">Read the case study <Icon name="arrow" /></span>
+      </div>
+    </article>
+
+    <div class="wrap">
+      <h3 class="small-head">More work</h3>
+      <ul class="work-rows">
+        {others.map((project) => (
+          <li data-card>
+            <h4><a class="card-link" href={`/projects/${project.id}`}>{project.shortTitle}</a></h4>
+            <p class="mono">{project.context}</p>
+            <p class="row-result"><strong>{project.highlights[0]!.value}</strong> {project.highlights[0]!.label}</p>
+            <Preview project={project} sizes="180px" />
+          </li>
+        ))}
       </ul>
     </div>
   </section>
 
-  <section class="wrap tunnel-section" aria-labelledby="tunnel-title">
-    <div class="section-head" data-calm>
-      <h2 id="tunnel-title">Fly the wing</h2>
-      <p>Pitch it, bend it, and watch the air respond. This solves the ideal flow around a Joukowski airfoil in your browser.</p>
+  <section class="wrap" id="experience" aria-labelledby="experience-title">
+    <div class="section-head">
+      <h2 id="experience-title">Experience</h2>
+      <a class="text-link" href="/experience">Education and skills <Icon name="arrow" /></a>
     </div>
-    <div class="tunnel glass" data-glow>
-      <canvas id="tunnel" role="img" aria-label="Particles streaming around an airfoil, colored by speed"></canvas>
-      <div class="tunnel-panel">
-        <div class="control">
-          <label for="alpha">Angle of attack</label><output id="alpha-value" for="alpha">6°</output>
-          <input id="alpha" type="range" min="-8" max="16" step="1" value="6" autocomplete="off" />
-        </div>
-        <div class="control">
-          <label for="camber">Camber</label><output id="camber-value" for="camber">Slight</output>
-          <input id="camber" type="range" min="0" max="0.2" step="0.01" value="0.07" autocomplete="off" />
-        </div>
-        <dl>
-          <div><dt>Lift coefficient</dt><dd><output id="lift" for="alpha camber">–</output></dd></div>
-          <div><dt>Peak air speed</dt><dd><output id="peak" for="alpha camber">–</output></dd></div>
-        </dl>
-      </div>
-      <p id="tunnel-note" class="tunnel-note">Orange air is moving fastest. Faster air means lower pressure, and that difference is lift.</p>
-    </div>
+    <RoleList />
   </section>
 
-  <section class="wrap" aria-labelledby="explore-title">
-    <div class="section-head"><h2 id="explore-title">Look around</h2></div>
-    <div class="doors">
-      <a class="door door-projects glass" href="/projects" data-glow>
-        <Image src={kaze} alt="" widths={[500, 900, 1300]} sizes="(min-width: 900px) 700px, 100vw" />
-        <span class="door-label"><strong>Projects</strong><span>{projects.length} builds, from a printed airplane to a plasma-steered jet</span></span>
-        <Icon name="arrow" />
-      </a>
-      <a class="door door-experience glass" href="/experience" data-glow>
-        <span class="door-logos">{work.map(({ logo }) => <Image src={logo} alt="" width={112} height={112} />)}</span>
-        <span class="door-label"><strong>Experience</strong><span>Honda Aircraft, Vertiv and the OSU Aerospace Research Center</span></span>
-        <Icon name="arrow" />
-      </a>
-      <a class="door door-gallery glass" href="/gallery" data-glow>
-        <span class="door-fan">{fan.map(({ src }) => <Image src={src} alt="" width={300} height={300} fit="cover" />)}</span>
-        <span class="door-label"><strong>Gallery</strong><span>{photos.length} photos of skies, cities and the odd Pagani</span></span>
-        <Icon name="arrow" />
-      </a>
-      <a class="door door-contact glass" href="/contact" data-glow>
-        <span class="door-badge"><Icon name="mail" size={38} /></span>
-        <span class="door-label"><strong>Contact</strong><span>Say hi. I'd love to hear from you.</span></span>
-        <Icon name="arrow" />
-      </a>
+  <section class="gallery-band" aria-labelledby="gallery-title">
+    <div class="wrap section-head">
+      <h2 id="gallery-title">Gallery</h2>
+      <a class="text-link" href="/gallery">All {photos.length} photos <Icon name="arrow" /></a>
     </div>
-  </section>
-
-  <section class="wrap">
-    <div class="resume glass" data-glow>
+    <ul class="wrap sheet strip">
+      {strip.map(({ id, src, alt, caption }) => (
+        <li style={`--ratio: ${src.width / src.height}`}>
+          <a href={`/gallery#${id}`}>
+            <Image src={src} alt={alt} widths={[320, 560, 800]} sizes="(min-width: 960px) 26vw, 60vw" />
+            <span class="mono figcap">{caption}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="wrap about">
+      <Image src={about} alt="Jinit at a restaurant table at night with city lights behind" widths={[320, 640, 900]} sizes="(min-width: 960px) 30vw, 100vw" />
       <div>
-        <h2>The one-page version</h2>
-        <p>My resume, with the experience, skills and numbers in one place.</p>
+        <h3>Off the clock</h3>
+        <p>I'm curious about how the world around us works, and I love bringing ideas to life by building, testing and iterating, whether that's in the lab or on my own time.</p>
+        <p>Outside of engineering, you'll find me lifting or playing basketball with friends, cooking, gaming, working on my car, hiking a new park, or listening to an album while skating. Always looking for a new hobby to master :)</p>
       </div>
-      <a class="button primary" href={site.resume.href} download={site.resume.filename}><Icon name="download" /> Download resume</a>
-    </div>
-    <div class="connect">
-      <h2>Let's connect</h2>
-      <a class="social glass" data-glow href={site.linkedin.href} target="_blank" rel="noopener noreferrer"><Icon name="linkedin" size={24} />LinkedIn</a>
-      <a class="social glass" data-glow href={site.github.href} target="_blank" rel="noopener noreferrer"><Icon name="github" size={24} />GitHub</a>
-      <a class="social glass" data-glow href={`mailto:${site.email}`}><Icon name="mail" size={24} />Email</a>
     </div>
   </section>
-  <script>
-    import "@/scripts/tunnel";
-  </script>
 </Base>

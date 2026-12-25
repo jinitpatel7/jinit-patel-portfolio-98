@@ -1,17 +1,29 @@
 ---
-import ProjectCard from "@/components/ProjectCard.astro";
+import Preview from "@/components/Preview.astro";
 import Base from "@/layouts/Base.astro";
 import { projects } from "@/data/projects";
 ---
 
-<Base title="Projects" description="Jinit Patel's engineering projects: a 3D-printed RC aircraft, plasma thrust vectoring, jet ventilation, gas turbine loss modeling and more.">
+<Base title="Work" description="Jinit Patel's engineering projects: a 3D-printed RC aircraft, plasma thrust vectoring, jet ventilation, gas turbine loss modeling and more.">
   <div class="wrap page">
-    <header class="page-head" data-calm>
-      <h1>Projects</h1>
-      <p class="lead">Research, internship work and things I built because I wanted them to exist.</p>
+    <header class="page-head">
+      <h1>Work</h1>
+      <p>Research, internship work and things I built because I wanted them to exist.</p>
     </header>
-    <div class="project-grid">
-      {projects.map((project, index) => <ProjectCard project={project} large={index === 0} eager={index < 2} />)}
-    </div>
+    <ul class="work-grid">
+      {projects.map((project, index) => (
+        <li data-card>
+          <Preview project={project} sizes={index ? "(min-width: 760px) 55vw, 100vw" : "100vw"} />
+          <div class="card-copy">
+            <p class="mono">{project.context}<br />{project.dates}</p>
+            <div>
+              <h2><a class="card-link" href={`/projects/${project.id}`}>{project.title}</a></h2>
+              <p>{project.description}</p>
+              <p class="card-result mono"><strong>{project.highlights[0]!.value}</strong> {project.highlights[0]!.label}</p>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
   </div>
 </Base>

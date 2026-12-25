@@ -20,7 +20,11 @@ import geModel from "@/assets/projects/ge-model.jpg";
 import geDomain from "@/assets/projects/ge-domain.jpg";
 import geReference from "@/assets/projects/ge-reference.jpg";
 
+/** Which gallery filter an engineering image belongs to. */
+export type FigureKind = "hardware" | "testing" | "cad";
+
 export interface Figure {
+  kind: FigureKind;
   src: ImageMetadata;
   alt: string;
   caption: string;
@@ -46,9 +50,18 @@ export interface Project {
   highlights: { value: string; label: string }[];
   links?: { label: string; url: string }[];
   figures?: Figure[];
+  /** Adds the cover image to the gallery, with this caption. */
+  cover?: { kind: FigureKind; caption: string };
+  story: {
+    problem: string;
+    contribution: string;
+    /** One design decision and why it was made. */
+    decision: { title: string; body: string };
+    scope?: string;
+    credits: string;
+  };
   specs?: [name: string, value: string][];
   sections: {
-    motivationOverview: string;
     engineeringMethodology: { header: string; points: string[] }[];
     resultsImpacts: { header: string; content: string }[];
     challengesTakeaways?: { label: string; items: string[] }[];
@@ -76,11 +89,11 @@ export const projects: Project[] = [
     ],
     links: [{ label: "CAD on GitHub", url: "https://github.com/jinitpatel7/RC-Airplane-CAD" }],
     figures: [
-      { src: kazeCad, alt: "Full aircraft CAD with transparent wings showing a diagonal rib lattice", caption: "The full airframe. The wing is mostly air: a diagonal rib lattice printed with no slicer infill." },
-      { src: kazeProfile, alt: "Side profile curve traced over an aircraft drawing", caption: "Tracing the fuselage profile over a reference aircraft." },
-      { src: kazeLofts, alt: "Wireframe cross-sections of the fuselage", caption: "Cross-sections that define the fuselage loft." },
-      { src: kazeSurface, alt: "Lofted fuselage surface with guide curves", caption: "Lofting the surface through those sections." },
-      { src: kazeTail, alt: "Aircraft model with the tail fin being sketched", caption: "Sizing the tail against the finished body and wing." },
+      { kind: "cad", src: kazeCad, alt: "Full aircraft CAD with transparent wings showing a diagonal rib lattice", caption: "The full airframe. The wing is mostly air: a diagonal rib lattice printed with no slicer infill." },
+      { kind: "cad", src: kazeProfile, alt: "Side profile curve traced over an aircraft drawing", caption: "Tracing the fuselage profile over a reference aircraft." },
+      { kind: "cad", src: kazeLofts, alt: "Wireframe cross-sections of the fuselage", caption: "Cross-sections that define the fuselage loft." },
+      { kind: "cad", src: kazeSurface, alt: "Lofted fuselage surface with guide curves", caption: "Lofting the surface through those sections." },
+      { kind: "cad", src: kazeTail, alt: "Aircraft model with the tail fin being sketched", caption: "Sizing the tail against the finished body and wing." },
     ],
     specs: [
       ["Wingspan", "760 mm"], ["Length", "560 mm"], ["Wing area", "777.53 cm²"], ["Target weight", "< 450 g"],
@@ -88,8 +101,17 @@ export const projects: Project[] = [
       ["Dihedral", "4°"], ["Wing incidence", "2°"], ["Washout", "3°"], ["Battery", "3S 1400 mAh 50C LiPo"],
       ["Motor", "A2212 1400 KV brushless"], ["Propeller", "7x5E"], ["Speed controller", "30 A"], ["Servos", "4x SG90"],
     ],
+    story: {
+      problem: "Most commercial RC aircraft kits are expensive and hard to repair after a crash. Existing 3D-printed designs can give up structural integrity or aerodynamic performance to be easier to print. I wanted a fully printable sport and trainer hybrid, for both learning and sport flying.",
+      contribution: "All of it. I'm designing the aircraft from scratch in SolidWorks, checking it in ANSYS and XFLR5, printing it, and integrating the avionics.",
+      decision: {
+        title: "Put the structure in the CAD, not the slicer",
+        body: "The spars, ribs and fuselage structure are modeled by hand and printed with 0% slicer infill. LW-PLA has enough strength for its weight that a diagonal rib lattice can carry the wing, so every gram inside it is there on purpose."
+      },
+      scope: "CAD, aerodynamic validation, avionics integration and flight testing. Composites, VTOL and autopilot are out of scope for this iteration.",
+      credits: "Solo project."
+    },
     sections: {
-      motivationOverview: "Most commercial RC aircraft kits are expensive and hard to repair after crashes, while existing 3D-printed designs can compromise structural integrity or aerodynamic performance for printability. I set out to design a fully 3D-printable sport/trainer hybrid aircraft for both learning and sport flying. Kaze X1 is a fixed-wing aircraft designed from scratch in SolidWorks, validated through computational methods in ANSYS, and manufactured using FDM printing with LW-PLA filament. Scope includes full CAD design, aerodynamic validation, avionics integration, and flight testing. Composites, VTOL capabilities, and autopilot/telemetry systems are intentionally out of scope for this iteration.",
       engineeringMethodology: [
         {
           header: "CAD & Structural Design",
@@ -167,6 +189,7 @@ export const projects: Project[] = [
     description: "Steering a jet with electricity instead of moving parts, using localized arc-filament plasma actuators. Designed and fabricated SLA nozzles, performed 2D RANS CFD analysis, and supported experimental testing using schlieren imaging, pressure measurements, and PIV.",
     skills: ["SolidWorks", "MATLAB", "SLA 3D Printing", "ANSYS Fluent", "2D RANS Simulations", "Schlieren Imaging", "Particle Image Velocimetry", "Data Acquisition", "Data Analysis"],
     dates: "May 2024 – December 2024",
+    cover: { kind: "hardware", caption: "The SLA-printed nozzle on the rig, wired and plumbed." },
     media: { kind: "image", src: plasmaNozzle, alt: "Resin-printed nozzle ringed with electrodes, pressure tubes and red high-voltage leads" },
     highlights: [
       { value: "15°", label: "jet deflection at Mach 0.9" },
@@ -175,11 +198,20 @@ export const projects: Project[] = [
     ],
     links: [{ label: "Read the AIAA paper", url: "https://arc.aiaa.org/doi/abs/10.2514/6.2025-3253" }],
     figures: [
-      { src: plasmaCfd, alt: "Velocity contour through a converging nozzle, blue at the inlet and red at the exit", caption: "ANSYS Fluent velocity through the converging nozzle, in m/s." },
-      { src: plasmaPiv, alt: "Red and blue map of vertical velocity in a jet", caption: "Particle image velocimetry of the baseline jet, showing vertical velocity." },
+      { kind: "testing", src: plasmaCfd, alt: "Velocity contour through a converging nozzle, blue at the inlet and red at the exit", caption: "ANSYS Fluent velocity through the converging nozzle, in m/s." },
+      { kind: "testing", src: plasmaPiv, alt: "Red and blue map of vertical velocity in a jet", caption: "Particle image velocimetry of the baseline jet, showing vertical velocity." },
     ],
+    story: {
+      problem: "Mechanical thrust vectoring adds weight, complexity and maintenance to a propulsion system. Plasma actuation could steer a jet with no moving parts, but the interaction between localized arc-filament plasma actuators (LAFPAs) and subsonic jets is not well understood. This research looks at how they deflect a jet by heating its shear layer.",
+      contribution: "I designed and fabricated custom SLA nozzles, ran 2D RANS CFD to guide the experiments, and supported the test campaigns with schlieren imaging, pressure measurements and PIV.",
+      decision: {
+        title: "Print the nozzle in resin",
+        body: "SLA printing gave the fine features and surface finish the flow needed, and let the electrode mounts be part of the nozzle itself. It was also easy to scale, and saved $10,000 in production cost."
+      },
+      scope: "Subsonic axisymmetric jets. Supersonic applications and closed-loop control are out of scope for this phase.",
+      credits: "Research with a team at the OSU Aerospace Research Center. The full author list is on the AIAA paper."
+    },
     sections: {
-      motivationOverview: "Traditional mechanical thrust vectoring systems add significant weight, complexity, and maintenance burden to propulsion systems. Plasma-based actuation offers the potential for fluidic thrust vectoring with no moving parts, but the interaction between localized arc-filament plasma actuators (LAFPAs) and subsonic jets is not well understood. This research investigates how LAFPAs can induce controlled jet deflection through thermal perturbation of the shear layer. My contributions include designing and fabricating custom SLA nozzles, performing 2D RANS CFD simulations to guide experimental design, and supporting experimental campaigns using schlieren imaging, pressure measurements, and PIV. Scope focuses on subsonic axisymmetric jets; supersonic applications and closed-loop control are out of scope for this phase.",
       engineeringMethodology: [
         {
           header: "Nozzle Design & Fabrication",
@@ -266,8 +298,16 @@ export const projects: Project[] = [
       { value: "17 / 32", label: "chambers and ports modeled" },
       { value: "55 min", label: "saved per simulation batch" },
     ],
+    story: {
+      problem: "Zones of an aircraft that can hold flammable fluid need a steady supply of fresh air. The questions were how air moves between those chambers, and what was holding it back.",
+      contribution: "I worked on both halves of the problem during my propulsion and fuel systems internship: a network model that predicts the airflow, and a physical test rig that produces the data to validate it.",
+      decision: {
+        title: "Find the restriction before changing the geometry",
+        body: "I ran sensitivity analyses on the internal geometry to see which openings actually control the flow. That pointed to one primary restriction, and to an orifice change that opened it up."
+      },
+      credits: "Internship project at Honda Aircraft Company. The graphic is an illustration, not Honda geometry."
+    },
     sections: {
-      motivationOverview: "Zones of an aircraft that can hold flammable fluid need a steady supply of fresh air. During my propulsion and fuel systems internship at Honda Aircraft, I worked on both halves of that problem: a network model that predicts how air moves between the chambers, and a physical test rig that produces the data to validate it.",
       engineeringMethodology: [
         {
           header: "Network Model",
@@ -306,6 +346,7 @@ export const projects: Project[] = [
     description: "Built a CFD database of small steps and gaps in a flow path, then used it to train a model that predicts the pressure they cost an engine.",
     dates: "August 2025 – May 2026",
     skills: ["CFD", "SolidWorks", "Machine Learning", "Wind Tunnel Testing", "Pressure Transducers", "Design Optimization"],
+    cover: { kind: "cad", caption: "Step and gap test geometry in SolidWorks." },
     media: { kind: "image", src: geModel, alt: "CAD model of a flat surface with a step and gap across it" },
     highlights: [
       { value: "Mach 0.15–0.8", label: "range of the prototype cases" },
@@ -313,12 +354,20 @@ export const projects: Project[] = [
     ],
     links: [{ label: "CAD and CFD data on GitHub", url: "https://github.com/jinitpatel7/GE-Aerospace-Step-and-Gap" }],
     figures: [
-      { src: geDomain, alt: "Flow domain with handwritten notes marking inlet, outlet and wall conditions", caption: "Working out the CFD domain and its boundary conditions, notes and all." },
-      { src: geReference, alt: "Dimensioned CAD of a wedge-shaped test model with a step", caption: "Step geometry recreated from published work (Dankov, 2015)." },
+      { kind: "testing", src: geDomain, alt: "Flow domain with handwritten notes marking inlet, outlet and wall conditions", caption: "Working out the CFD domain and its boundary conditions, notes and all." },
+      { kind: "cad", src: geReference, alt: "Dimensioned CAD of a wedge-shaped test model with a step", caption: "Step geometry recreated from published work (Dankov, 2015)." },
     ],
     specs: [["Mach number", "0.15, 0.3, 0.6, 0.8"], ["Step height", "-2, 0, +2 mm"], ["Gap width", "0.5, 1.5, 3 mm"], ["Prototype cases", "13"]],
+    story: {
+      problem: "Where two parts meet in a gas turbine, the surface is never perfectly flush. Each small step or gap disturbs the flow and costs pressure. We modeled those losses so they can be predicted during design.",
+      contribution: "As part of our senior capstone, I worked on the parametric CAD and CFD database, the pressure-loss model trained on it, and validation in the wind tunnel.",
+      decision: {
+        title: "Build a database, then train a model on it",
+        body: "A new CFD run for every step and gap is slow. Covering a planned range of heights, widths and Mach numbers first lets a trained model estimate the loss for a design that is still changing."
+      },
+      credits: "Ohio State senior capstone team, with GE Aerospace."
+    },
     sections: {
-      motivationOverview: "Where two parts meet in a gas turbine, the surface is never perfectly flush. Each small step or gap disturbs the flow and costs pressure. For our senior capstone with GE Aerospace, we modeled those aerodynamic losses so they can be predicted during design.",
       engineeringMethodology: [
         {
           header: "CFD Database",
@@ -343,10 +392,20 @@ export const projects: Project[] = [
     description: "Filed a provisional patent application for a switch handle lever mechanism I engineered for a Static Switch unit at Vertiv. Led the full rapid prototyping cycle of design, fabrication, and iteration until internal end users' needs were met.",
     skills: ["Creo", "Large BOM Management", "Ansys Mechanical", "Oracle PLM", "Rapid Prototyping", "FDM 3D Printing", "GD&T", "Testing & Iteration", "Mechanical Design"],
     dates: "May 2025 – September 2025",
+    cover: { kind: "testing", caption: "Von Mises stress in the switch lever." },
     media: { kind: "video", src: leverVideo, poster: leverPoster, alt: "Von Mises stress plot of the lever, highest where the handle narrows" },
     highlights: [{ value: "Patent pending", label: "provisional application filed" }],
+    story: {
+      problem: "The existing switch handle on Vertiv's Static Switch units took too much force to operate and gave little thought to ergonomics, which led to user complaints. Its complexity also added manufacturing cost and assembly time.",
+      contribution: "I engineered the new lever mechanism, from design and structural analysis to prototype fabrication and user testing. It resulted in a provisional patent application.",
+      decision: {
+        title: "Let the people who use it steer the shape",
+        body: "I printed functional prototypes and put them in front of internal users early, then refined the lever around what they said. Testing that often prevented costly design changes late in the project."
+      },
+      scope: "Mechanism design, structural analysis, prototypes and user testing.",
+      credits: "Internship project at Vertiv. Other teams handled production tooling and manufacturing scale-up."
+    },
     sections: {
-      motivationOverview: "The existing switch handle mechanism on Vertiv's Static Switch units required excessive operator force and lacked ergonomic consideration, leading to user complaints and potential repetitive strain issues during frequent operations. Additionally, the legacy design's complexity increased manufacturing costs and assembly time. I engineered a new lever mechanism that reduces required actuation force while maintaining reliable electrical contact engagement. The design progressed through multiple rapid prototyping iterations based on internal user feedback, ultimately resulting in a provisional patent application. Scope included mechanism design, structural analysis, prototype fabrication, and user testing. Production tooling design and manufacturing scale-up were handled by other teams.",
       engineeringMethodology: [
         {
           header: "Mechanism Design",
@@ -425,8 +484,17 @@ export const projects: Project[] = [
     dates: "November 2025 – December 2025",
     media: { kind: "video", src: calorieVideo, poster: caloriePoster, alt: "Python code that prepares the training data and features" },
     highlights: [{ value: "> 0.97", label: "R² on held-out data" }],
+    story: {
+      problem: "Many calorie-burn calculators rely on MET-based formulas that can overlook individual physiological differences.",
+      contribution: "I built a neural-network predictor that uses age, weight, heart rate, exercise duration and intensity, trained on a dataset of exercise sessions with measured calorie expenditure.",
+      decision: {
+        title: "Design the features by hand",
+        body: "I built features around physiology, such as how heart rate interacts with duration. They outperformed purely automated feature selection."
+      },
+      scope: "Data preprocessing, model architecture, hyperparameter tuning and validation. Real-time sensors and mobile deployment were out of scope.",
+      credits: "Solo project."
+    },
     sections: {
-      motivationOverview: "Many calorie-burn calculators rely on MET-based formulas that can overlook individual physiological differences. I developed a neural-network predictor that incorporates age, weight, heart rate, exercise duration and intensity. The model was trained on a dataset of exercise sessions with measured calorie expenditure. Scope included data preprocessing, model architecture design, hyperparameter optimization, and validation. Real-time sensor integration and mobile deployment were out of scope.",
       engineeringMethodology: [
         {
           header: "Data Pipeline",
@@ -503,14 +571,24 @@ export const projects: Project[] = [
     description: "Designed and optimized a satellite speaker stand for my apartment surround sound system. Modeled the structure, ran FEA for strength verification, and 3D printed an ergonomic and aesthetically clean final design.",
     skills: ["Onshape", "Ansys Mechanical", "FEA", "FDM 3D Printing", "Tolerancing", "Calipers"],
     dates: "October 2025",
+    cover: { kind: "hardware", caption: "The finished stand holding its speaker." },
     media: { kind: "image", src: speakerMounted, alt: "Black satellite speaker sitting on the finished wall-mounted stand" },
     highlights: [{ value: "First print", label: "fit with no modifications" }],
     figures: [
-      { src: speakerFea, alt: "Meshed stand with a color contour, red at the front edge", caption: "ANSYS result on the meshed stand, with the peak at the unsupported front edge." },
-      { src: speakerPrint, alt: "Black printed stand upside down on a wooden table", caption: "Fresh off the printer, underside up." },
+      { kind: "testing", src: speakerFea, alt: "Meshed stand with a color contour, red at the front edge", caption: "ANSYS result on the meshed stand, with the peak at the unsupported front edge." },
+      { kind: "hardware", src: speakerPrint, alt: "Black printed stand upside down on a wooden table", caption: "Fresh off the printer, underside up." },
     ],
+    story: {
+      problem: "Commercial speaker stands are often expensive, generic and sized for standard speakers, not my satellite speakers. The mounting options I found also didn't sit cleanly with the furniture in my apartment.",
+      contribution: "I measured the speaker, modeled the stand in Onshape, checked its strength with FEA, and printed it.",
+      decision: {
+        title: "Run FEA on a simple part anyway",
+        body: "It would have been easy to skip. The analysis caught a stress riser that would have caused cracking, and I designed it out before printing."
+      },
+      scope: "Measurement, CAD, structural analysis and FDM printing. Multi-material and metal versions were out of scope.",
+      credits: "Solo project."
+    },
     sections: {
-      motivationOverview: "Commercial speaker stands are often expensive, aesthetically generic, and sized for standard speaker dimensions that don't match my specific satellite speakers. Existing mounting solutions also failed to integrate cleanly with my apartment's furniture arrangement. I designed a custom stand optimized for my exact speaker dimensions and mounting requirements, validated through FEA to ensure adequate strength under static and dynamic loading. The design prioritizes clean aesthetics while maintaining structural integrity. Scope included dimensional surveying, CAD modeling, structural analysis, and FDM fabrication. Multi-material or metal fabrication was out of scope for this personal project.",
       engineeringMethodology: [
         {
           header: "Design Requirements",

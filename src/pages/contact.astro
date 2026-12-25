@@ -1,42 +1,32 @@
 ---
-import Icon from "@/components/Icon.astro";
 import Base from "@/layouts/Base.astro";
 import { site } from "@/data/site";
 
 const links = [
-  { icon: "phone", label: "Phone", value: site.phone.label, href: site.phone.href },
-  { icon: "linkedin", label: "LinkedIn", value: site.linkedin.label, href: site.linkedin.href },
-  { icon: "github", label: "GitHub", value: site.github.label, href: site.github.href },
-] as const;
+  { label: "Phone", value: site.phone.label, href: site.phone.href },
+  { label: "LinkedIn", value: site.linkedin.label, href: site.linkedin.href },
+  { label: "GitHub", value: site.github.label, href: site.github.href },
+  { label: "Résumé", value: "Open the PDF", href: site.resume.href },
+];
 ---
 
-<Base title="Contact" description="Get in touch with Jinit Patel by email, phone, LinkedIn or the contact form.">
+<Base title="Contact" description="Get in touch with Jinit Patel by email, phone, LinkedIn or the contact form." slimFooter>
   <div class="wrap page">
-    <header class="page-head" data-calm>
-      <h1>Say hi</h1>
-      <p class="lead">Have a question, or just want to talk planes? I'd love to hear from you. Reach out about anything :)</p>
+    <header class="page-head">
+      <h1>Contact</h1>
+      <p>Have a question, or just want to talk planes? I'd love to hear from you. Reach out about anything :)</p>
     </header>
     <div class="contact-grid">
-      <section aria-labelledby="direct-title">
-        <h2 id="direct-title">Direct</h2>
+      <section aria-label="Contact details">
         <ul class="contact-links">
-          <li class="contact-row glass" data-glow>
-            <Icon name="mail" size={22} />
-            <a href={`mailto:${site.email}`}><span>Email</span>{site.email}</a>
-            <button class="copy" type="button" data-copy={site.email} aria-live="polite">Copy</button>
-          </li>
-          {links.map(({ icon, label, value, href }) => (
-            <li class="contact-row glass" data-glow>
-              <Icon name={icon} size={22} />
-              <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}><span>{label}</span>{value}</a>
-            </li>
+          <li><span class="mono">Email</span><a href={`mailto:${site.email}`}>{site.email}</a><button class="copy" type="button" data-copy={site.email} aria-live="polite">Copy</button></li>
+          {links.map(({ label, value, href }) => (
+            <li><span class="mono">{label}</span><a href={href} {...(href.startsWith("tel:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{value}</a></li>
           ))}
         </ul>
-        <a class="button" href={site.resume.href} download={site.resume.filename}><Icon name="download" /> Download resume</a>
       </section>
-
-      <section class="glass form-card" data-glow aria-labelledby="form-title">
-        <h2 id="form-title">Send a message</h2>
+      <section aria-labelledby="form-title">
+        <h2 id="form-title" class="small-head">Send a message</h2>
         <form id="contact-form" action={site.formAction} method="post">
           <input class="trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <input type="hidden" name="_subject" value="Portfolio contact form submission" />

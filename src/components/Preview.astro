@@ -1,0 +1,28 @@
+---
+// A project image that reveals a clip or a second image when its card is hovered or focused.
+import type { ImageMetadata } from "astro";
+import { getImage, Image } from "astro:assets";
+import Ventilation from "@/components/Ventilation.astro";
+import type { Project } from "@/data/projects";
+
+interface Props {
+  project: Project;
+  sizes: string;
+  /** Replaces the project's own cover. */
+  first?: ImageMetadata;
+  second?: ImageMetadata;
+}
+const { project, sizes, first } = Astro.props;
+const { media, figures } = project;
+const base = first ?? (media.kind === "video" ? media.poster : media.kind === "image" ? media.src : undefined);
+const clip = !first && media.kind === "video" ? media.src : undefined;
+const second = Astro.props.second ?? (clip ? undefined : figures?.[0]?.src);
+const poster = clip && base && (await getImage({ src: base, width: 960, format: "webp" })).src;
+---
+
+<div class="preview" data-preview>
+  {media.kind === "ventilation" && !first && <Ventilation alt={media.alt} />}
+  {base && <Image src={base} alt={media.alt} widths={[400, 700, 1000, 1400]} sizes={sizes} />}
+  {clip && <video src={clip} poster={poster} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" />}
+  {!clip && second && <Image class="second" src={second} alt="" widths={[400, 700, 1000, 1400]} sizes={sizes} />}
+</div>

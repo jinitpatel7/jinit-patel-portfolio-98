@@ -4,7 +4,7 @@ import { projects } from "@/data/projects";
 import { nav, site } from "@/data/site";
 
 const page = (path: string) => readFileSync(`dist${path === "/" ? "/index" : path}.html`, "utf8");
-const paths = [...nav.map(({ href }) => href as string), ...projects.map(({ id }) => `/projects/${id}`)];
+const paths = ["/", ...nav.map(({ href }) => href as string), ...projects.map(({ id }) => `/projects/${id}`)];
 
 describe("built site", () => {
   it.each(paths)("%s has its own metadata, one h1 and a sitemap entry", (path) => {
@@ -24,7 +24,7 @@ describe("built site", () => {
 
   it.each([...paths, "/404"])("%s has no broken internal links and no inline scripts", (path) => {
     const html = page(path);
-    for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) {
+    for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"#]*)(?:#[^"]*)?"/g)) {
       const found = href === "/" || existsSync(`dist${href}`) || existsSync(`dist${href}.html`);
       expect(found, href).toBe(true);
     }

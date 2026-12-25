@@ -1,40 +1,15 @@
 ---
-import Icon from "./Icon.astro";
 import { nav, site } from "@/data/site";
-
-const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
-const isActive = (href: string) => (href === "/" ? path === "/" || path === "/index" : path.startsWith(href));
+interface Props { path: string }
+const { path } = Astro.props;
 ---
 
 <header class="site-header">
-  <a class="brand" href="/">Jinit Patel</a>
-
-  <nav class="pill" aria-label="Primary" data-nav-pill>
-    <span class="pill-marker" data-nav-marker></span>
-    {nav.map(({ href, label }) => <a href={href} aria-current={isActive(href) ? "page" : undefined}>{label}</a>)}
+  <a class="wordmark" href="/" aria-current={path === "/" ? "page" : undefined}>{site.name}</a>
+  <nav aria-label="Main">
+    {nav.map(({ href, label }) => (
+      <a href={href} aria-current={path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined}>{label}</a>
+    ))}
   </nav>
-
-  <div class="header-tools">
-    <a class="icon-button wide-only" href={site.linkedin.href} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><Icon name="linkedin" /></a>
-    <a class="icon-button wide-only" href={site.github.href} target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)"><Icon name="github" /></a>
-    <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">
-      <span class="when-dark"><Icon name="sun" /></span><span class="when-light"><Icon name="moon" /></span>
-    </button>
-    <button class="icon-button narrow-only" type="button" popovertarget="menu" aria-label="Menu"><Icon name="menu" size={24} /></button>
-  </div>
+  <a class="resume-link" href={site.resume.href} target="_blank" rel="noopener">Résumé</a>
 </header>
-
-<div id="menu" class="menu" popover>
-  <div class="menu-top">
-    <span class="brand">Jinit Patel</span>
-    <button class="icon-button" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu"><Icon name="close" size={24} /></button>
-  </div>
-  <nav aria-label="Menu">
-    {nav.map(({ href, label }) => <a href={href} aria-current={isActive(href) ? "page" : undefined}>{label}</a>)}
-  </nav>
-  <div class="menu-links">
-    <a href={site.resume.href} download={site.resume.filename}>Resume</a>
-    <a href={site.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-    <a href={site.github.href} target="_blank" rel="noopener noreferrer">GitHub</a>
-  </div>
-</div>

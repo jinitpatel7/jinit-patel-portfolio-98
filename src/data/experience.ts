@@ -7,6 +7,9 @@ import bsli from "@/assets/logos/bsli.png";
 import hondajet from "@/assets/logos/hondajet.png";
 
 export interface Role {
+  /** Used in links such as /experience#honda. */
+  id: string;
+  kind: "Work" | "Research" | "Team";
   company: string;
   role: string;
   dates: string;
@@ -19,8 +22,10 @@ export interface Role {
   projectId?: string;
 }
 
-export const work: Role[] = [
+const all: Role[] = [
   {
+    id: "honda",
+    kind: "Work",
     company: "Honda Aircraft Company",
     role: "Propulsion & Fuel Systems Engineering Intern",
     dates: "May 2026 – August 2026",
@@ -37,6 +42,8 @@ export const work: Role[] = [
     projectId: "honda-ventilation",
   },
   {
+    id: "vertiv",
+    kind: "Work",
     company: "Vertiv",
     role: "Mechanical Engineering Intern",
     dates: "May 2025 – September 2025",
@@ -53,6 +60,8 @@ export const work: Role[] = [
     projectId: "switch-handle-lever",
   },
   {
+    id: "osu-arc",
+    kind: "Research",
     company: "OSU Aerospace Research Center",
     role: "Undergraduate Research Intern",
     dates: "May 2024 – December 2024",
@@ -68,10 +77,9 @@ export const work: Role[] = [
     ],
     projectId: "plasma-thrust-vectoring",
   },
-];
-
-export const teams: Role[] = [
   {
+    id: "sigma-gamma-tau",
+    kind: "Team",
     company: "Sigma Gamma Tau",
     role: "Treasurer",
     dates: "December 2024 – Present",
@@ -83,6 +91,8 @@ export const teams: Role[] = [
     ],
   },
   {
+    id: "buckeye-vertical",
+    kind: "Team",
     company: "Buckeye Vertical",
     role: "Avionics and Structures Member",
     dates: "August 2024 – May 2025",
@@ -95,6 +105,8 @@ export const teams: Role[] = [
     ],
   },
   {
+    id: "bsli",
+    kind: "Team",
     company: "BSLI, NASA Student Launch",
     role: "Team Member",
     dates: "August 2022 – May 2024",
@@ -107,6 +119,22 @@ export const teams: Role[] = [
     ],
   },
 ];
+
+const month = (text: string) => Date.parse(`1 ${text} UTC`);
+
+export type Status = "Current" | "Upcoming" | "Past";
+
+/** Works out the status from the dates, so it stays right each time the site is built. */
+export const statusOf = (dates: string, now = Date.now()): Status => {
+  const [start, end] = dates.split(" – ") as [string, string];
+  if (month(start) > now) return "Upcoming";
+  if (end === "Present") return "Current";
+  const last = new Date(month(end));
+  return last.setUTCMonth(last.getUTCMonth() + 1) > now ? "Current" : "Past";
+};
+
+/** Newest first. */
+export const roles = all.sort((a, b) => month(b.dates.split(" – ")[0]!) - month(a.dates.split(" – ")[0]!));
 
 export const education = [
   { degree: "M.S. Aerospace Engineering", detail: "Expected May 2027" },

@@ -8,12 +8,12 @@ export const site = {
   linkedin: { label: "linkedin.com/in/jinitpatel1", href: "https://www.linkedin.com/in/jinitpatel1/" },
   github: { label: "github.com/jinitpatel7", href: "https://github.com/jinitpatel7" },
   resume: { href: "/Patel_Jinit_Resume.pdf", filename: "Jinit_Patel_Resume.pdf" },
+  tagline: "Aerospace engineering, from design to test",
   formAction: "https://formspree.io/f/xpwvoljo",
 } as const;
 
 export const nav = [
-  { href: "/", label: "Home" },
-  { href: "/projects", label: "Projects" },
+  { href: "/projects", label: "Work" },
   { href: "/experience", label: "Experience" },
   { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact" },

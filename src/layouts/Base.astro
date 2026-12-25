@@ -1,6 +1,6 @@
 ---
 import "@/styles/global.css";
-import monaSans from "@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url";
+import archivo from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
 import { site } from "@/data/site";
@@ -11,6 +11,7 @@ interface Props {
   image?: string;
   imageAlt?: string;
   noindex?: boolean;
+  slimFooter?: boolean;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -20,6 +21,7 @@ const {
   image = "/og-image.jpg",
   imageAlt = "Jinit Patel, aerospace engineer",
   noindex = false,
+  slimFooter = false,
   jsonLd,
 } = Astro.props;
 const fullTitle = title ? `${title} | Jinit Patel` : "Jinit Patel | Aerospace Engineer";
@@ -29,16 +31,16 @@ const imageUrl = new URL(image, site.url).href;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark" data-motion="on">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline src="/theme.js"></script>
+    <script is:inline src="/boot.js"></script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#08101f" />
-    <link rel="preload" href={monaSans} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#f4efe6" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -57,10 +59,9 @@ const imageUrl = new URL(image, site.url).href;
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
-    <canvas id="flow" aria-hidden="true"></canvas>
-    <Header />
+    <Header path={path} />
     <main id="main" tabindex="-1"><slot /></main>
-    <Footer />
+    <Footer slim={slimFooter} />
     <script>
       import "@/scripts/ui";
     </script>

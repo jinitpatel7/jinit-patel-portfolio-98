@@ -1,14 +1,31 @@
 ---
+import Icon from "@/components/Icon.astro";
 import { site } from "@/data/site";
+interface Props { slim?: boolean }
+const { slim = false } = Astro.props;
 ---
 
-<footer class="site-footer">
-  <p>© Jinit Patel {new Date().getFullYear()}</p>
-  <nav aria-label="Footer">
-    <a href={`mailto:${site.email}`}>Email</a>
-    <a href={site.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-    <a href={site.github.href} target="_blank" rel="noopener noreferrer">GitHub</a>
-    <a href={site.resume.href} download={site.resume.filename}>Resume</a>
-    <button type="button" data-motion-toggle>Turn motion off</button>
-  </nav>
+<footer class="site-footer graphite" id="contact">
+  <div class="wrap">
+    {!slim && (
+      <div class="footer-main">
+        <h2>Contact</h2>
+        <div>
+          <p>Have a question, or just want to talk planes? I'd love to hear from you.</p>
+          <p class="big-email"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p class="footer-actions">
+            <button type="button" class="button" data-copy={site.email} aria-live="polite">Copy email</button>
+            <a class="button" href="/contact">Send a message <Icon name="arrow" /></a>
+          </p>
+        </div>
+      </div>
+    )}
+    <ul class="footer-links">
+      <li><a href={site.resume.href} target="_blank" rel="noopener">Résumé <Icon name="external" size={14} /></a></li>
+      <li><a href={site.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn <Icon name="external" size={14} /></a></li>
+      <li><a href={site.github.href} target="_blank" rel="noopener noreferrer">GitHub <Icon name="external" size={14} /></a></li>
+      <li><a href={site.phone.href}>{site.phone.label}</a></li>
+      <li class="copyright">© {new Date().getFullYear()} {site.name}</li>
+    </ul>
+  </div>
 </footer>
