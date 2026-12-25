@@ -1,0 +1,145 @@
+---
+import { getImage, Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Replay from "@/components/Replay.astro";
+import Ventilation from "@/components/Ventilation.astro";
+import Base from "@/layouts/Base.astro";
+import { projects } from "@/data/projects";
+import { replay } from "@/data/replay";
+import { site } from "@/data/site";
+
+export const getStaticPaths = () =>
+  projects.map((project, index) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      next: projects[(index + 1) % projects.length]!,
+    },
+  }));
+
+const { project, next } = Astro.props;
+const { media, sections, story } = project;
+const hasReplay = replay.projectId === project.id;
+const figures = project.figures ?? [];
+const still = media.kind === "video" ? media.poster : media.kind === "image" ? media.src : undefined;
+const preview = still && (await getImage({ src: still, width: 1200, height: 630, fit: "cover", format: "jpeg" }));
+const url = `${site.url}/projects/${project.id}`;
+const jsonLd = {
+  "@graph": [
+    { "@type": "CreativeWork", name: project.title, description: project.description, url, author: { "@type": "Person", name: site.name, url: site.url } },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Work", item: `${site.url}/projects` },
+        { "@type": "ListItem", position: 2, name: project.shortTitle, item: url },
+      ],
+    },
+  ],
+};
+---
+
+<Base title={project.title} description={project.description} image={preview?.src} imageAlt={still ? media.alt : undefined} jsonLd={jsonLd}>
+  <article class="case">
+    <header class="wrap case-head">
+      <a class="text-link back" href="/projects"><Icon name="back" /> All work</a>
+      <h1>{project.title}</h1>
+      <p class="case-lead">{project.description}</p>
+      <dl class="case-meta mono">
+        <div><dt>Where</dt><dd>{project.context}</dd></div>
+        <div><dt>When</dt><dd>{project.dates}</dd></div>
+        <div><dt>Credits</dt><dd>{story.credits}</dd></div>
+        {project.links && (
+          <div><dt>Source</dt><dd>{project.links.map(({ label, url }) => <a href={url} target="_blank" rel="noopener noreferrer">{label} <Icon name="external" size={14} /></a>)}</dd></div>
+        )}
+      </dl>
+    </header>
+
+    {hasReplay ? (
+      <div class="graphite replay-band"><div class="wrap"><Replay title="From model to measurement" /></div></div>
+    ) : (
+      <div class="wrap case-media">
+        {media.kind === "ventilation" && <Ventilation alt={media.alt} />}
+        {media.kind === "image" && <Image src={media.src} alt={media.alt} widths={[500, 920, 1400]} sizes="(min-width: 1400px) 1320px, 100vw" loading="eager" fetchpriority="high" />}
+        {media.kind === "video" && <video src={media.src} poster={(await getImage({ src: media.poster, width: 1280, format: "webp" })).src} muted loop playsinline controls preload="none" aria-label={media.alt} />}
+        {project.cover && <p class="mono figcap">{project.cover.caption}</p>}
+      </div>
+    )}
+
+    <dl class="wrap numbers case-numbers">
+      {project.highlights.map(({ value, label }) => <div><dt class="mono">{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+
+    <section class="wrap case-row" aria-labelledby="problem">
+      <h2 id="problem">The problem</h2>
+      <div class="prose"><p class="large">{story.problem}</p></div>
+    </section>
+    <section class="wrap case-row" aria-labelledby="contribution">
+      <h2 id="contribution">My contribution</h2>
+      <div class="prose">
+        <p>{story.contribution}</p>
+        {story.scope && <p class="mono scope">Scope: {story.scope}</p>}
+      </div>
+    </section>
+
+    <section class="graphite decision" aria-labelledby="decision">
+      <div class="wrap case-row">
+        <h2 id="decision">The decision that mattered</h2>
+        <div class="prose"><h3>{story.decision.title}</h3><p>{story.decision.body}</p></div>
+      </div>
+    </section>
+
+    <section class="wrap case-row" aria-labelledby="method">
+      <h2 id="method">Built and tested</h2>
+      <div class="prose">
+        {sections.engineeringMethodology.map(({ header, points }) => (
+          <h3>{header}</h3>
+          <ul class="ruled">{points.map((point) => <li>{point}</li>)}</ul>
+        ))}
+        <p class="mono scope">Tools: {project.skills.join(", ")}</p>
+      </div>
+    </section>
+
+    {figures.length > 0 && !hasReplay && (
+      <div class:list={["wrap figures", { odd: figures.length % 2 }]}>
+        {figures.map(({ src, alt, caption }) => (
+          <figure>
+            <Image src={src} alt={alt} widths={[400, 800, 1300]} sizes="(min-width: 760px) 50vw, 100vw" />
+            <figcaption class="mono figcap">{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+
+    <section class="wrap case-row" aria-labelledby="results">
+      <h2 id="results">Outcome</h2>
+      <div class="prose">
+        {sections.resultsImpacts.map(({ header, content }) => <><h3>{header}</h3><p>{content}</p></>)}
+      </div>
+    </section>
+
+    {project.specs && (
+      <section class="wrap case-row" aria-labelledby="specs">
+        <h2 id="specs">Specs</h2>
+        <dl class="specs mono">{project.specs.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      </section>
+    )}
+
+    {sections.challengesTakeaways && (
+      <section class="wrap case-row" aria-labelledby="notes">
+        <h2 id="notes">Notes</h2>
+        <div class="prose">
+          {sections.challengesTakeaways.map(({ label, items }) => (
+            <details>
+              <summary>{label}</summary>
+              <ul class="ruled">{items.map((item) => <li>{item}</li>)}</ul>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <nav class="wrap case-next" aria-label="More work">
+      <a href={`/projects/${next.id}`}><span class="mono">Next project</span><strong>{next.shortTitle}</strong><Icon name="arrow" size={40} /></a>
+    </nav>
+  </article>
+</Base>

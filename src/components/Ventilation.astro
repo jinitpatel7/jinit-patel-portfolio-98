@@ -1,0 +1,22 @@
+---
+interface Props { alt: string }
+const { alt } = Astro.props;
+// Dash speeds keep the 3.5 : 5.2 ratio of the measured airflow.
+const lanes = [-15, -5, 5, 15];
+const duct = (gap: number) =>
+  `M20 -46H280V${-gap}H300V-46H580M20 46H280V${gap}H300V46H580`;
+---
+
+<svg class="ventilation" viewBox="0 0 600 338" role={alt ? "img" : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : "true"}>
+  {[{ y: 92, gap: 13, value: "3.5", rate: "before" }, { y: 226, gap: 26, value: "5.2", rate: "after" }].map(({ y, gap, value, rate }) => (
+    <g transform={`translate(0 ${y})`}>
+      <path class="duct" d={duct(gap)} />
+      {lanes.map((lane) => (
+        <path class={`air ${rate}`} d={`M20 ${lane * 2.2}C180 ${lane * 2.2} 220 ${(lane / 15) * (gap - 5)} 290 ${(lane / 15) * (gap - 5)}S400 ${lane * 2.2} 580 ${lane * 2.2}`} />
+      ))}
+      <text x="580" y="-56" text-anchor="end">{value} exchanges/min</text>
+      <text x="20" y="-56">{rate === "before" ? "Original orifice" : "Opened up"}</text>
+    </g>
+  ))}
+  <text class="fine" x="20" y="322">Illustration, not Honda geometry</text>
+</svg>

@@ -1,0 +1,17 @@
+---
+interface Props {
+  name: keyof typeof paths;
+  size?: number;
+}
+const paths = {
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  back: '<path d="M20 12H5m6-6-6 6 6 6"/>',
+  external: '<path d="M7 17 17 7M8 7h9v9"/>',
+  close: '<path d="m5 5 14 14M19 5 5 19"/>',
+  play: '<path d="M7 4.5v15l12-7.500z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor" stroke="none"/>',
+};
+const { name, size = 18 } = Astro.props;
+---
+
+<svg class={`icon icon-${name}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" set:html={paths[name]} />

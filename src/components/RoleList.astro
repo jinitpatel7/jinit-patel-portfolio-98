@@ -1,0 +1,47 @@
+---
+// Desktop: a list with one detail panel beside it. Phones: each role expands in place.
+import { Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Ventilation from "@/components/Ventilation.astro";
+import { roles, statusOf } from "@/data/experience";
+import { projects } from "@/data/projects";
+
+const items = roles.map((role) => {
+  const project = projects.find(({ id }) => id === role.projectId);
+  const media = project?.media;
+  return { ...role, status: statusOf(role.dates), project, media, still: media?.kind === "video" ? media.poster : media?.kind === "image" ? media.src : undefined };
+});
+---
+
+<ol class="roles" data-roles style={`--count: ${items.length}`}>
+  {items.map(({ id, company, role, kind, dates, place, url, logo, highlight, points, status, project, media, still }, index) => (
+    <li id={id}>
+      <button type="button" class="role" aria-expanded={index === 0 ? "true" : "false"} aria-controls={`${id}-detail`}>
+        <span class="role-org">{company}</span>
+        <span class="role-title">{role}</span>
+        <span class="role-dates mono">{dates}</span>
+        <span class:list={["role-status mono", status.toLowerCase()]}>{status}</span>
+      </button>
+      <div class="role-detail" id={`${id}-detail`} data-open={index === 0 ? "" : undefined}>
+        <div class="role-head">
+          <Image src={logo} alt="" width={56} height={56} fit="contain" background="#fff" />
+          <p class="mono">{kind}{place && <><br />{place}</>}</p>
+          <p class="readout"><strong>{highlight.value}</strong><span class="mono">{highlight.label}</span></p>
+        </div>
+        <ul class="ruled">{points.map((point) => <li>{point}</li>)}</ul>
+        {project && media && (
+          <a class="role-project" href={`/projects/${project.id}`}>
+            <span class="role-thumb">
+              {still ? <Image src={still} alt="" widths={[240, 480]} sizes="220px" /> : <Ventilation alt="" />}
+            </span>
+            <span><strong>{project.shortTitle}</strong><span class="text-link">Read the case study <Icon name="arrow" /></span></span>
+          </a>
+        )}
+        <a class="org-link" href={url} target="_blank" rel="noopener noreferrer">About {company} <Icon name="external" size={14} /></a>
+      </div>
+    </li>
+  ))}
+</ol>
+<script>
+  import "@/scripts/roles";
+</script>

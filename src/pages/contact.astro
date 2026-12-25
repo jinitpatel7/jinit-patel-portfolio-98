@@ -1,0 +1,51 @@
+---
+import Base from "@/layouts/Base.astro";
+import { site } from "@/data/site";
+
+const links = [
+  { label: "Phone", value: site.phone.label, href: site.phone.href },
+  { label: "LinkedIn", value: site.linkedin.label, href: site.linkedin.href },
+  { label: "GitHub", value: site.github.label, href: site.github.href },
+  { label: "Résumé", value: "Open the PDF", href: site.resume.href },
+];
+---
+
+<Base title="Contact" description="Get in touch with Jinit Patel by email, phone, LinkedIn or the contact form." slimFooter>
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>Contact</h1>
+      <p>Have a question, or just want to talk planes? I'd love to hear from you. Reach out about anything :)</p>
+    </header>
+    <div class="contact-grid">
+      <section aria-label="Contact details">
+        <ul class="contact-links">
+          <li><span class="mono">Email</span><a href={`mailto:${site.email}`}>{site.email}</a><button class="copy" type="button" data-copy={site.email} aria-live="polite">Copy</button></li>
+          {links.map(({ label, value, href }) => (
+            <li><span class="mono">{label}</span><a href={href} {...(href.startsWith("tel:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{value}</a></li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="form-title">
+        <h2 id="form-title" class="small-head">Send a message</h2>
+        <form id="contact-form" action={site.formAction} method="post">
+          <input class="trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="hidden" name="_subject" value="Portfolio contact form submission" />
+          <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name" /></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" /></div>
+          <div class="field full"><label for="subject">Subject <span>(optional)</span></label><input id="subject" name="subject" autocomplete="off" /></div>
+          <div class="field full"><label for="message">Message</label><textarea id="message" name="message" rows="6" required minlength="10"></textarea></div>
+          <button class="button primary full" type="submit">Send message</button>
+          <p id="form-error" class="form-error full" role="alert" hidden>That didn't send. Please try again, or email me at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+        </form>
+        <div id="form-sent" class="form-sent" role="status" tabindex="-1" hidden>
+          <h3>Message sent</h3>
+          <p>Thanks for reaching out. I'll reply to the email you gave me.</p>
+          <button id="form-again" class="button" type="button">Send another</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+    import "@/scripts/contact";
+  </script>
+</Base>

@@ -1,0 +1,28 @@
+---
+import RoleList from "@/components/RoleList.astro";
+import Base from "@/layouts/Base.astro";
+import { education, skills } from "@/data/experience";
+---
+
+<Base title="Experience" description="Jinit Patel's experience at Honda Aircraft, Vertiv and the OSU Aerospace Research Center, plus student teams, education and skills.">
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>Experience</h1>
+      <p>Jets, power systems, plasma and rockets, in industry, research and student teams.</p>
+    </header>
+    <RoleList />
+
+    <section class="case-row" aria-labelledby="education-title">
+      <h2 id="education-title">Education</h2>
+      <div>
+        <p class="school">The Ohio State University</p>
+        <dl class="specs mono wide">{education.map(({ degree, detail }) => <div><dt>{degree}</dt><dd>{detail}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    <section class="case-row" aria-labelledby="skills-title">
+      <h2 id="skills-title">Skills and tools</h2>
+      <dl class="skills">{skills.map(({ group, items }) => <div><dt>{group}</dt><dd>{items.join(", ")}</dd></div>)}</dl>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,57 @@
+---
+import { getImage, Image } from "astro:assets";
+import Icon from "@/components/Icon.astro";
+import Base from "@/layouts/Base.astro";
+import { filters, photos } from "@/data/gallery";
+
+const items = await Promise.all(
+  photos.map(async (photo) => {
+    const full = await getImage({ src: photo.src, width: Math.min(1600, photo.src.width), format: "webp", quality: 82 });
+    return { ...photo, full };
+  }),
+);
+const options = [["all", "All", photos.length], ...Object.entries(filters).map(([key, label]) => [key, label, photos.filter(({ filter }) => filter === key).length])] as [string, string, number][];
+---
+
+<Base title="Gallery" description="Hardware, test and CAD images from Jinit Patel's projects, with photography of skies, cities and travel.">
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>Gallery</h1>
+      <p>Hardware, test images and CAD, then the world through my lens. Mostly, I point it at the sky.</p>
+    </header>
+    <div class="filters" role="group" aria-label="Filter photos">
+      {options.map(([key, label, count]) => (
+        <button type="button" data-show={key} aria-pressed={key === "all" ? "true" : "false"}>{label} <span class="mono">{count}</span></button>
+      ))}
+    </div>
+    <p class="sr-only" data-total aria-live="polite"></p>
+    <ul class="sheet" data-sheet>
+      {items.map(({ id, filter, caption, alt, src, full, project }, index) => (
+        <li id={id} data-filter={filter} style={`--ratio: ${src.width / src.height}`}>
+          <a href={full.src} data-photo={caption} data-width={full.attributes.width} data-height={full.attributes.height} data-project={project?.id} data-project-title={project?.title}>
+            <Image src={src} alt={alt} widths={[320, 480, 800]} sizes="(min-width: 960px) 25vw, (min-width: 600px) 40vw, 50vw" loading={index < 4 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"} />
+            <span class="mono figcap">{caption}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog id="viewer" aria-label="Photo viewer">
+    <div class="viewer-stage" data-stage><img alt="" /></div>
+    <div class="viewer-bar">
+      <div>
+        <p aria-live="polite"><span data-caption></span> <span class="mono" data-count></span></p>
+        <a class="text-link" href="/projects" data-project hidden>From <span></span> <Icon name="arrow" /></a>
+      </div>
+      <div class="viewer-buttons">
+        <button type="button" data-prev aria-label="Previous photo"><Icon name="back" size={24} /></button>
+        <button type="button" data-next aria-label="Next photo"><Icon name="arrow" size={24} /></button>
+        <button type="button" data-close aria-label="Close photo"><Icon name="close" size={24} /></button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    import "@/scripts/gallery";
+  </script>
+</Base>

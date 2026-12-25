@@ -1,0 +1,15 @@
+---
+import { nav, site } from "@/data/site";
+interface Props { path: string }
+const { path } = Astro.props;
+---
+
+<header class="site-header">
+  <a class="wordmark" href="/" aria-current={path === "/" ? "page" : undefined}>{site.name}</a>
+  <nav aria-label="Main">
+    {nav.map(({ href, label }) => (
+      <a href={href} aria-current={path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined}>{label}</a>
+    ))}
+  </nav>
+  <a class="resume-link" href={site.resume.href} target="_blank" rel="noopener">Résumé</a>
+</header>
